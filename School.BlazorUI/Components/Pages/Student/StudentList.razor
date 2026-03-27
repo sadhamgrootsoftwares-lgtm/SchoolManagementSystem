@@ -1,0 +1,292 @@
+@page "/students"
+@using School.Application.DTOs
+@using School.BlazorUI.Services
+@inject IStudentService StudentService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Student Registry - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Premium Header Section -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary p-2 rounded-3 shadow-primary">
+                        <i class="bi bi-people-fill fs-4 text-white"></i>
+                    </div>
+                    <h6 class="text-primary fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Institutional Oversight</h6>
+                </div>
+                <h1 class="display-5 fw-bolder mb-2">Student <span class="text-primary">Registry</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 600px;">
+                    Centralized database for academic profiles, enrollment tracking, and performance analytics.
+                </p>
+            </div>
+            <div class="mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-3">
+                <div class="search-container position-relative">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" @bind-value="_searchTerm" @bind-value:event="oninput" 
+                           class="form-control rounded-pill bg-white bg-opacity-10 border-white border-opacity-10 text-white ps-5 py-2 glass-input shadow-none" 
+                           placeholder="Search database..." style="min-width: 250px;" />
+                </div>
+                <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-primary d-flex align-items-center justify-content-center gap-2" @onclick="AddStudent">
+                    <i class="bi bi-person-plus-fill"></i> <span>Enroll Student</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    @if (students == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="loader-ring mb-3"></div>
+            <p class="text-muted fw-medium animate-pulse">Syncing student database...</p>
+        </div>
+    }
+    else if (!FilteredStudents.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5 animate-fade-in">
+            <div class="card-body">
+                <div class="empty-state-orb mx-auto mb-4 bg-light text-muted">
+                    <i class="bi bi-person-exclamation fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">No matches found</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    The query returned zero records. Please refine your search parameters or check the enrollment IDs.
+                </p>
+                <button class="btn btn-outline-primary rounded-pill px-4 fw-bold" @onclick="() => _searchTerm = string.Empty">Reset Filters</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-xl rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 premium-table">
+                    <thead class="bg-light text-muted small text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4 py-3">Student Identity</th>
+                            <th class="py-3">Registration ID</th>
+                            <th class="py-3">Academic Tier</th>
+                            <th class="py-3">Status</th>
+                            <th class="pe-4 py-3 text-end">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var student in FilteredStudents)
+                        {
+                            <tr class="transition-all hover-row border-bottom border-light">
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-box bg-primary-soft text-primary shadow-sm">
+                                            @student.FirstName[0]@student.LastName[0]
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">@student.FirstName @student.LastName</h6>
+                                            <small class="text-muted d-block" style="font-size: 0.70rem;">student.@student.FirstName.ToLower()@@edumanage.com</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-primary border border-primary border-opacity-10 px-3 py-1 fw-bold rounded-pill">
+                                        @student.RegistrationNumber
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="tier-dot @((student.ClassName?.Contains("10") ?? false) ? "bg-success" : "bg-info")"></div>
+                                        <div>
+                                            <span class="fw-bold text-dark d-block mb-n1">@(student.ClassName ?? "UNASSIGNED")</span>
+                                            <span class="text-muted x-small fw-medium">SECTION @(student.SectionName ?? "N/A")</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="status-chip active">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Active
+                                    </span>
+                                </td>
+                                <td class="pe-4 py-3 text-end">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <button class="btn btn-action-circle text-primary" @onclick="() => EditStudent(student.Id)" title="Edit Records">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        <button class="btn btn-action-circle text-info" @onclick="() => ViewDetails(student.Id)" title="View Analytics">
+                                            <i class="bi bi-graph-up"></i>
+                                        </button>
+                                        <button class="btn btn-action-circle text-danger" @onclick="() => DeleteStudent(student.Id)" title="Revoke Access">
+                                            <i class="bi bi-shield-x"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-light bg-opacity-50 border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="text-muted x-small fw-bold letter-spacing-1">SYNCHRONIZED: @FilteredStudents.Count() RECORDS TRACKED</span>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0 gap-1 border-0">
+                        <li class="page-item disabled"><a class="page-link rounded-pill border-0 bg-transparent text-muted"><i class="bi bi-chevron-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link rounded-pill border-0 shadow-sm px-3">1</a></li>
+                        <li class="page-item"><a class="page-link rounded-pill border-0 bg-transparent text-dark">2</a></li>
+                        <li class="page-item"><a class="page-link rounded-pill border-0 bg-transparent text-muted"><i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-primary { box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3) !important; }
+    .shadow-xl { box-shadow: 0 15px 35px rgba(0,0,0,0.05) !important; }
+    
+    .glass-input {
+        transition: all 0.3s ease;
+    }
+    .glass-input:focus {
+        background-color: rgba(255,255,255,0.2) !important;
+        box-shadow: 0 0 15px rgba(255,255,255,0.1) !important;
+    }
+    
+    .loader-ring {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #4361ee;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .avatar-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+    
+    .bg-primary-soft { background-color: rgba(67, 97, 238, 0.1); }
+    
+    .tier-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        box-shadow: 0 0 8px currentColor;
+    }
+    
+    .status-chip {
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.70rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .status-chip.active { background-color: rgba(42, 157, 143, 0.1); color: #2a9d8f; }
+    
+    .btn-action-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent;
+        border: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 1.1rem;
+    }
+    .btn-action-circle:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.15) translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .premium-table th {
+        font-size: 0.65rem;
+        letter-spacing: 1px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+    
+    .hover-row { transition: background-color 0.2s ease; }
+    .hover-row:hover { background-color: #fbfbfc !important; }
+    
+    .empty-state-orb {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+    }
+    
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .x-small { font-size: 0.65rem; }
+
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+@code {
+    private IEnumerable<StudentDto>? students;
+    private string _searchTerm = string.Empty;
+
+    private IEnumerable<StudentDto> FilteredStudents => 
+        string.IsNullOrWhiteSpace(_searchTerm) 
+            ? students ?? Enumerable.Empty<StudentDto>() 
+            : students?.Where(s => 
+                s.FirstName.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) || 
+                s.LastName.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) || 
+                s.RegistrationNumber.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase)) 
+              ?? Enumerable.Empty<StudentDto>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        students = await StudentService.GetStudents();
+    }
+
+    private void AddStudent()
+    {
+        NavigationManager.NavigateTo("/students/add");
+    }
+
+    private void EditStudent(Guid id)
+    {
+        NavigationManager.NavigateTo($"/students/edit/{id}");
+    }
+
+    private void ViewDetails(Guid id)
+    {
+        NavigationManager.NavigateTo($"/students/details/{id}");
+    }
+
+    private async Task DeleteStudent(Guid id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "CRITICAL ACTION: Are you sure you want to permanently delete this student record from the institutional registry?");
+        if (confirmed)
+        {
+            await StudentService.DeleteStudent(id);
+            students = await StudentService.GetStudents();
+        }
+    }
+}

@@ -1,0 +1,340 @@
+@page "/admin"
+@using Microsoft.AspNetCore.Authorization
+@using School.BlazorUI.Services
+@using School.Application.DTOs
+@inject IStudentService StudentService
+@inject ITeacherService TeacherService
+@inject IManagementService ManagementService
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Command Center - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Hero Command Header -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex align-items-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary p-2 rounded-3 shadow-primary">
+                        <i class="bi bi-shield-lock-fill fs-4"></i>
+                    </div>
+                    <h6 class="text-primary fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Institutional Oversight</h6>
+                </div>
+                <h1 class="display-4 fw-bolder mb-2">Command <span class="text-primary">Center</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 600px;">
+                    Real-time synchronization and oversight of academic infrastructure, fiscal operations, and personnel logistics.
+                </p>
+            </div>
+            <div class="d-none d-lg-block text-end">
+                <div class="p-3 rounded-4 border border-white border-opacity-10 bg-white bg-opacity-5">
+                    <div class="small opacity-50 mb-1 fw-bold">SYSTEM STATUS</div>
+                    <div class="d-flex align-items-center justify-content-end gap-2 text-success">
+                        <span class="status-dot animate-pulse"></span>
+                        <span class="fw-bold">OPERATIONAL</span>
+                    </div>
+                    <hr class="my-2 opacity-10" />
+                    <div class="small opacity-50 mb-0">Uptime: 99.98%</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Analytics Matrix -->
+    <div class="row g-4 mb-5">
+        <div class="col-xl-3 col-sm-6">
+            <div class="card stat-v-card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <div class="icon-box-md bg-primary-soft text-primary"><i class="bi bi-people-fill"></i></div>
+                        <div class="text-end">
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 small">+4.1%</span>
+                        </div>
+                    </div>
+                    <h3 class="fw-bolder mb-1">1,482</h3>
+                    <p class="text-muted small mb-0 fw-medium">Active Student Profiles</p>
+                </div>
+                <div class="stat-progress bg-primary" style="width: 85%;"></div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="card stat-v-card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <div class="icon-box-md bg-success-soft text-success"><i class="bi bi-person-workspace"></i></div>
+                        <div class="text-end">
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2 small">Full Staff</span>
+                        </div>
+                    </div>
+                    <h3 class="fw-bolder mb-1">94</h3>
+                    <p class="text-muted small mb-0 fw-medium">Academic Personnel</p>
+                </div>
+                <div class="stat-progress bg-success" style="width: 98%;"></div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="card stat-v-card border-0 shadow-sm rounded-4 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <div class="icon-box-md bg-warning-soft text-warning"><i class="bi bi-wallet2"></i></div>
+                        <div class="text-end">
+                            <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-2 small">Q3 Period</span>
+                        </div>
+                    </div>
+                    <h3 class="fw-bolder mb-1">$52.8k</h3>
+                    <p class="text-muted small mb-0 fw-medium">Revenue Captured</p>
+                </div>
+                <div class="stat-progress bg-warning" style="width: 72%;"></div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+            <div class="card stat-v-card border-0 shadow-sm rounded-4 h-100 overflow-hidden border-start border-danger border-5">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between mb-4">
+                        <div class="icon-box-md bg-danger-soft text-danger"><i class="bi bi-exclamation-octagon"></i></div>
+                        <div class="text-end">
+                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-2 small">Action Req.</span>
+                        </div>
+                    </div>
+                    <h3 class="fw-bolder mb-1">08</h3>
+                    <p class="text-muted small mb-0 fw-medium">Unresolved Incidents</p>
+                </div>
+                <div class="stat-progress bg-danger" style="width: 40%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Operations Grid -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Systems Feed -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="card-header bg-white py-4 px-4 border-0 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bolder mb-0 text-dark">Administrative Event Horizon</h5>
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm rounded-pill px-3 border-0 fw-bold">Real-time <i class="bi bi-broadcast ms-1 text-danger animate-pulse"></i></button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item px-4 py-4 border-0 border-bottom bg-transparent hover-light transition-all">
+                            <div class="d-flex gap-4">
+                                <div class="event-icon bg-primary shadow-sm"><i class="bi bi-shield-plus text-white"></i></div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <h6 class="fw-bold mb-0">System Migration Successful</h6>
+                                        <span class="text-muted small fw-medium">02:14 AM</span>
+                                    </div>
+                                    <p class="text-muted small mb-0">Database replication to hot-spare cluster completed without latency spikes.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item px-4 py-4 border-0 border-bottom bg-transparent hover-light transition-all">
+                            <div class="d-flex gap-4">
+                                <div class="event-icon bg-success shadow-sm"><i class="bi bi-person-check text-white"></i></div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <h6 class="fw-bold mb-0">Personnel Onboarding</h6>
+                                        <span class="text-muted small fw-medium">09:45 AM</span>
+                                    </div>
+                                    <p class="text-muted small mb-0">Dr. Sarah Jenkins (Faculty) initialized her digital workspace and security keys.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="list-group-item px-4 py-4 border-0 bg-transparent hover-light transition-all">
+                            <div class="d-flex gap-4">
+                                <div class="event-icon bg-warning shadow-sm"><i class="bi bi-lightning-charge text-white"></i></div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <h6 class="fw-bold mb-0">High-Traffic Alert</h6>
+                                        <span class="text-muted small fw-medium">11:20 AM</span>
+                                    </div>
+                                    <p class="text-muted small mb-0">Registration portal experiencing 240+ concurrent sessions. Load balancing active.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light bg-opacity-50 text-center py-3 border-0 mt-2">
+                    <button class="btn btn-link text-decoration-none fw-bold small text-primary p-0">ACCESS LOG ARCHIVE <i class="bi bi-arrow-right ms-1"></i></button>
+                </div>
+            </div>
+
+            <!-- Terminal Chart Placeholder -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bolder mb-0">Infrastructure Load</h5>
+                    <div class="d-flex gap-2">
+                        <span class="badge bg-light text-muted border py-2">Node 01</span>
+                        <span class="badge bg-light text-muted border py-2">Node 02</span>
+                    </div>
+                </div>
+                <div class="bg-dark rounded-4 p-4 position-relative overflow-hidden" style="min-height: 250px;">
+                    <code class="text-success small d-block mb-1">admin@@edumanage:~$ systemctl status academic-backend</code>
+                    <code class="text-white small d-block mb-3">Active: active (running) since Mon 2026-10-12 04:02:11 UTC</code>
+                    <div class="mt-4 opacity-75">
+                         <div class="d-flex gap-1 align-items-end" style="height: 100px;">
+                             @for(int i=0; i<30; i++) {
+                                 <div class="bg-primary bg-opacity-50 flex-grow-1" style="height: @(Random.Shared.Next(20, 100))%; border-radius: 2px 2px 0 0;"></div>
+                             }
+                         </div>
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-center small text-success fw-bold blink">NETWORK STABLE [SYNCHRONIZED]</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Strategic Access -->
+            <div class="card border-0 shadow-lg rounded-4 bg-primary text-white p-4 mb-4 position-relative overflow-hidden shadow-primary">
+                <h5 class="fw-bold mb-4 position-relative z-index-2">Strategic Access</h5>
+                <div class="row g-3 position-relative z-index-2">
+                    <div class="col-6">
+                        <a href="/students/add" class="glass-btn d-flex flex-column align-items-center gap-2 p-3 rounded-4 shadow-sm text-decoration-none">
+                            <i class="bi bi-person-plus-fill fs-3"></i>
+                            <span class="fw-bold x-small">Enrollment</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/teachers/add" class="glass-btn d-flex flex-column align-items-center gap-2 p-3 rounded-4 shadow-sm text-decoration-none">
+                            <i class="bi bi-person-vcard-fill fs-3"></i>
+                            <span class="fw-bold x-small">Staffing</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/fees" class="glass-btn d-flex flex-column align-items-center gap-2 p-3 rounded-4 shadow-sm text-decoration-none">
+                            <i class="bi bi-currency-exchange fs-3"></i>
+                            <span class="fw-bold x-small">Payments</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="/subjects" class="glass-btn d-flex flex-column align-items-center gap-2 p-3 rounded-4 shadow-sm text-decoration-none">
+                            <i class="bi bi-boxes fs-3"></i>
+                            <span class="fw-bold x-small">Curriculum</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Operational Readiness -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 border-start border-primary border-5">
+                <h6 class="fw-bold text-dark mb-4">Infrastructure Readiness</h6>
+                
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between small fw-bold mb-2">
+                        <span class="text-muted">CORE CAPACITY</span>
+                        <span class="text-primary">82%</span>
+                    </div>
+                    <div class="progress rounded-pill bg-light" style="height: 6px;">
+                        <div class="progress-bar bg-primary rounded-pill animate-pulse" style="width: 82%"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between small fw-bold mb-2">
+                        <span class="text-muted">ENCRYPTION ENTROPY</span>
+                        <span class="text-success">OPTIMAL</span>
+                    </div>
+                    <div class="progress rounded-pill bg-light" style="height: 6px;">
+                        <div class="progress-bar bg-success rounded-pill" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button class="btn btn-outline-primary rounded-pill w-100 fw-bold small py-2">
+                        <i class="bi bi-shield-shaded me-2"></i> SYSTEM AUDIT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2.25rem !important; }
+    
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    
+    .shadow-primary { box-shadow: 0 12px 30px rgba(67, 97, 238, 0.3) !important; }
+    
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        background-color: currentColor;
+        border-radius: 50%;
+        display: inline-block;
+    }
+    
+    .icon-box-md {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+    
+    .bg-primary-soft { background-color: rgba(67, 97, 238, 0.1); }
+    .bg-success-soft { background-color: rgba(42, 157, 143, 0.1); }
+    .bg-warning-soft { background-color: rgba(244, 162, 97, 0.1); }
+    .bg-danger-soft { background-color: rgba(231, 76, 60, 0.1); }
+    
+    .stat-v-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        position: relative;
+    }
+    
+    .stat-v-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important; }
+    
+    .stat-progress {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        height: 4px;
+        opacity: 0.2;
+    }
+    
+    .event-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .hover-light:hover { background-color: #fbfbfc !important; }
+    
+    .glass-btn {
+        background-color: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: white;
+        transition: all 0.2s ease;
+    }
+    
+    .glass-btn:hover {
+        background-color: rgba(255,255,255,0.2);
+        transform: scale(1.05);
+        color: white;
+    }
+    
+    .x-small { font-size: 0.65rem; }
+    
+    .animate-pulse { animation: pulse 2s infinite; }
+    .blink { animation: blink 1.5s step-start infinite; }
+
+    @@keyframes pulse {
+        0% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.6; transform: scale(0.9); }
+        100% { opacity: 1; transform: scale(1); }
+    }
+    
+    @@keyframes blink { 50% { opacity: 0; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>

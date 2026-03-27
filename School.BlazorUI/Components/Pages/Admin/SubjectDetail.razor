@@ -1,0 +1,266 @@
+@page "/subjects/add"
+@page "/subjects/edit/{Id:guid}"
+@using School.Application.DTOs
+@inject HttpClient Http
+@inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>@Title Curriculum - EduManage</PageTitle>
+
+<div class="container-fluid py-5 animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-xxl-8">
+            <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-white">
+                <div class="row g-0">
+                    <!-- Curriculum Sidebar Context -->
+                    <div class="col-lg-4 bg-dark text-white p-5 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-relative z-index-2">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div class="bg-info p-2 rounded-3 shadow-info">
+                                    <i class="bi @(Id == null ? "bi-journal-plus" : "bi-journal-text") fs-4"></i>
+                                </div>
+                                <h6 class="text-info fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Subject Definition</h6>
+                            </div>
+                            <h2 class="display-6 fw-bolder mb-3">Academic <span class="text-info">Unit</span></h2>
+                            <p class="opacity-75 small line-height-lg">
+                                @(Id == null 
+                                    ? "Propose a new subject for the institutional curriculum. Define unique course codes and map expert faculty leads to ensure academic excellence." 
+                                    : "Modify established subject parameters. Updating core curriculum metadata will synchronize across all active student schedules and gradebooks.")
+                            </p>
+                            
+                            <div class="mt-5 pt-4 border-top border-white border-opacity-10">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="icon-orb-sm bg-white bg-opacity-10"><i class="bi bi-diagram-3-fill text-info"></i></div>
+                                    <span class="small fw-bold opacity-75">Knowledge Mapping</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="icon-orb-sm bg-white bg-opacity-10"><i class="bi bi-award-fill text-info"></i></div>
+                                    <span class="small fw-bold opacity-75">Faculty Certification</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Subject Form Area -->
+                    <div class="col-lg-8 p-4 p-md-5">
+                        @if (Id != null && _subject == null)
+                        {
+                            <div class="d-flex flex-column align-items-center justify-content-center py-5">
+                                <div class="loader-ring-sm-info mb-3"></div>
+                                <p class="text-muted small fw-bold animate-pulse">RETRIVING COURSE FILE...</p>
+                            </div>
+                        }
+                        else 
+                        {
+                            <EditForm Model="_subject" OnValidSubmit="HandleSubmit">
+                                <DataAnnotationsValidator />
+                                
+                                <div class="row g-4">
+                                    <div class="col-12 mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="h6 fw-bolder text-dark mb-0">Course Core Metadata</span>
+                                            <div class="badge bg-light text-muted border px-2 py-1 x-small fw-bold">INSTITUTIONAL</div>
+                                        </div>
+                                        <p class="text-muted small mb-0">Primary identification and cataloging parameters.</p>
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <label class="form-label-premium">Subject Code</label>
+                                        <div class="input-group-premium-info">
+                                            <i class="bi bi-hash"></i>
+                                            <InputText class="form-control-premium" @bind-Value="_subject.Code" placeholder="PHY-201" />
+                                        </div>
+                                        <ValidationMessage For="@(() => _subject.Code)" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <label class="form-label-premium">Display Name</label>
+                                        <div class="input-group-premium-info">
+                                            <i class="bi bi-fonts"></i>
+                                            <InputText class="form-control-premium" @bind-Value="_subject.Name" placeholder="Quantum Mechanics & Particle Physics" />
+                                        </div>
+                                        <ValidationMessage For="@(() => _subject.Name)" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-12 mt-4 mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="h6 fw-bolder text-dark mb-0">Human Capital Management</span>
+                                        </div>
+                                        <p class="text-muted small mb-0">Assign a leading educator to oversee curriculum delivery.</p>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label-premium">Faculty Lead</label>
+                                        <div class="input-group-premium-info">
+                                            <i class="bi bi-person-workspace"></i>
+                                            <InputSelect @bind-Value="_subject.TeacherId" class="form-control-premium">
+                                                <option value="">-- UNASSIGNED (Institutional Default) --</option>
+                                                @if (_teachers != null)
+                                                {
+                                                    @foreach (var teacher in _teachers)
+                                                    {
+                                                        <option value="@teacher.Id">@teacher.FirstName @teacher.LastName</option>
+                                                    }
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                        <div class="alert alert-info border-0 rounded-4 bg-info bg-opacity-10 d-flex gap-3 p-3 mt-4">
+                                            <i class="bi bi-mortarboard-fill fs-4 text-info"></i>
+                                            <div class="small text-dark opacity-75">
+                                                <strong>Educational Protocol:</strong> The assigned faculty lead will gain administrative rights for this subject's gradebook, attendance logs, and digital resources.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Hooks -->
+                                    <div class="col-12 d-flex flex-column flex-md-row gap-3 mt-4 pt-4 border-top border-light">
+                                        <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold py-2 order-2 order-md-1" @onclick="Cancel">
+                                            <i class="bi bi-dash-circle me-2"></i> ABORT PROFILE
+                                        </button>
+                                        <button type="submit" class="btn btn-info rounded-pill px-5 fw-bold py-2 order-1 order-md-2 flex-grow-1 shadow-info text-white" disabled="@_isSubmitting">
+                                            @if (_isSubmitting)
+                                            {
+                                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                                <span class="letter-spacing-1">PROCESSING...</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-cloud-check-fill me-2"></i>
+                                                <span class="letter-spacing-1">@(Id == null ? "PUBLISH TO CURRICULUM" : "SYNCHRONIZE SUBJECT")</span>
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            </EditForm>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2.25rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-info { box-shadow: 0 10px 25px rgba(0, 180, 216, 0.3) !important; }
+    
+    .icon-orb-sm {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(0,0,0,0.4);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .input-group-premium-info {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    
+    .input-group-premium-info i {
+        position: absolute;
+        left: 1.25rem;
+        color: #00b4d4;
+        font-size: 1.1rem;
+        z-index: 5;
+    }
+    
+    .form-control-premium {
+        width: 100%;
+        padding: 0.85rem 1rem 0.85rem 3.25rem;
+        background-color: #fbfbfc;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        color: #212529;
+    }
+    
+    .form-control-premium:focus {
+        background-color: white;
+        border-color: rgba(0, 180, 216, 0.2);
+        box-shadow: 0 5px 15px rgba(0, 180, 216, 0.08);
+        outline: none;
+    }
+    
+    .loader-ring-sm-info {
+        width: 32px;
+        height: 32px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #00b4d4;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .x-small { font-size: 0.65rem; }
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .line-height-lg { line-height: 1.7; }
+
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+    private SubjectDto _subject = new();
+    private IEnumerable<TeacherDto>? _teachers;
+    private bool _isSubmitting = false;
+    private string Title => Id == null ? "Add" : "Edit";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _teachers = await Http.GetFromJsonAsync<IEnumerable<TeacherDto>>("api/Teachers");
+        
+        if (Id != null)
+        {
+            _subject = await Http.GetFromJsonAsync<SubjectDto>($"api/Subjects/{Id}") ?? new();
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        _isSubmitting = true;
+        try
+        {
+            HttpResponseMessage response;
+            if (Id == null)
+            {
+                response = await Http.PostAsJsonAsync("api/Subjects", _subject);
+            }
+            else
+            {
+                response = await Http.PutAsJsonAsync($"api/Subjects/{Id}", _subject);
+            }
+
+            if (response.IsSuccessStatusCode)
+            {
+                NavigationManager.NavigateTo("/subjects");
+            }
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private void Cancel() => NavigationManager.NavigateTo("/subjects");
+}

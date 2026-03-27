@@ -1,0 +1,424 @@
+@page "/fees"
+@using School.Domain.Entities
+@inject HttpClient Http
+@inject IJSRuntime JS
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Financials & Bills - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Premium Financial Header -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-warning p-2 rounded-3 shadow-warning">
+                        <i class="bi bi-cash-stack fs-4 text-dark"></i>
+                    </div>
+                    <h6 class="text-warning fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Treasury Operations</h6>
+                </div>
+                <h1 class="display-5 fw-bolder mb-2">Financial <span class="text-warning">Ledger</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 600px;">
+                    Monitor student accounts, execute bulk billing protocols, and reconcile institutional receivables with real-time tracking.
+                </p>
+            </div>
+            <div class="mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-3">
+                <div class="search-container position-relative">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" @bind-value="_searchTerm" @bind-value:event="oninput" 
+                           class="form-control rounded-pill bg-white bg-opacity-10 border-white border-opacity-10 text-white ps-5 py-2 glass-input shadow-none" 
+                           placeholder="Filter transactions..." style="min-width: 250px;" />
+                </div>
+                <button class="btn btn-warning rounded-pill px-4 fw-bold shadow-warning d-flex align-items-center justify-content-center gap-2 text-dark" @onclick="() => _showGenerateModal = true">
+                    <i class="bi bi-lightning-charge-fill"></i> <span>Batch Invoice</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    @if (_fees == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="loader-ring-warning mb-3"></div>
+            <p class="text-muted fw-bold animate-pulse">SYNCHRONIZING FINANCIAL DATA...</p>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-xl rounded-4 overflow-hidden bg-white mb-5">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 premium-table">
+                    <thead class="bg-light text-muted small text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4 py-3">Reference / ID</th>
+                            <th class="py-3">Particulars</th>
+                            <th class="py-3">Financial Value</th>
+                            <th class="py-3">Maturity Date</th>
+                            <th class="py-3">Settlement Status</th>
+                            <th class="pe-4 py-3 text-end">Operations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fee in FilteredFees)
+                        {
+                            <tr class="transition-all hover-row border-bottom border-light">
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="id-orb bg-light text-dark rounded-3 px-2 py-1 border small fw-bold">
+                                            @fee.StudentId.ToString().Substring(0, 8).ToUpper()
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-dark">@fee.Description</span>
+                                </td>
+                                <td>
+                                    <span class="fs-6 fw-extrabold @(fee.IsPaid ? "text-success" : "text-dark")">@fee.Amount.ToString("C")</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="icon-orb-xs bg-light text-muted"><i class="bi bi-calendar-check"></i></div>
+                                        <span class="text-muted small fw-bold">@fee.DueDate.ToString("MMM dd, yyyy")</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (fee.IsPaid)
+                                    {
+                                        <span class="status-chip settled">
+                                            <div class="pulse-dot"></div> SETTLED
+                                        </span>
+                                    }
+                                    else if (fee.DueDate < DateTime.Now)
+                                    {
+                                        <span class="status-chip delinquent">
+                                            <div class="pulse-dot"></div> DELINQUENT
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-chip pending">
+                                            <div class="pulse-dot"></div> OUTSTANDING
+                                        </span>
+                                    }
+                                </td>
+                                <td class="pe-4 py-3 text-end">
+                                    @if (!fee.IsPaid)
+                                    {
+                                        <button class="btn btn-warning rounded-pill px-3 fw-bold shadow-sm btn-sm text-dark transition-all hover-scale" @onclick="() => MarkAsPaid(fee.Id)">
+                                            <i class="bi bi-wallet2 me-1"></i> Finalize Payment
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <div class="d-inline-flex align-items-center gap-2 text-success small fw-bold">
+                                            <i class="bi bi-patch-check-fill fs-5"></i> VERIFIED
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            
+            @if (!FilteredFees.Any())
+            {
+                <div class="text-center py-5">
+                    <div class="empty-state-orb mx-auto mb-3 bg-light text-muted opacity-50">
+                        <i class="bi bi-clipboard-x fs-1"></i>
+                    </div>
+                    <p class="text-muted fw-bold x-small letter-spacing-1">NO MATCHING ENTRIES IN LEDGER</p>
+                </div>
+            }
+
+            <div class="card-footer bg-light bg-opacity-50 border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="text-muted x-small fw-bold letter-spacing-1 uppercase">RECORDS SYNCHRONIZED: @FilteredFees.Count() TRANSACTIONS</span>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0 gap-1 border-0">
+                        <li class="page-item disabled"><a class="page-link rounded-pill border-0 bg-transparent text-muted"><i class="bi bi-chevron-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link rounded-pill border-0 shadow-sm px-3 bg-warning border-warning text-dark">1</a></li>
+                        <li class="page-item"><a class="page-link rounded-pill border-0 bg-transparent text-muted"><i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Bulk Generation Modal -->
+@if (_showGenerateModal)
+{
+    <div class="modal-backdrop-premium animate-fade-in"></div>
+    <div class="modal-custom-premium animate-slide-up">
+        <div class="modal-content-premium border-0 shadow-2xl rounded-5 overflow-hidden">
+            <div class="modal-sidebar-premium bg-dark text-white p-5 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                <div class="position-relative z-index-2">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="bg-warning p-2 rounded-3 shadow-warning">
+                            <i class="bi bi-lightning-charge fs-4 text-dark"></i>
+                        </div>
+                        <h6 class="text-warning fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Batch Engine</h6>
+                    </div>
+                    <h2 class="display-6 fw-bolder mb-3">Bulk <span class="text-warning">Invoicing</span></h2>
+                    <p class="opacity-75 small line-height-lg">
+                        Execute a bulk financial allocation protocol. This will generate identical invoice nodes for every student mapped to the target section.
+                    </p>
+                </div>
+
+            </div>
+            <div class="modal-body-premium p-5 bg-white">
+                <button type="button" class="btn-close-premium position-absolute top-0 end-0 m-4" @onclick="() => _showGenerateModal = false"></button>
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label-premium">Target Operational Cluster</label>
+                        <div class="input-group-premium-warning">
+                            <i class="bi bi-diagram-2"></i>
+                            <select class="form-control-premium" @bind="_selectedSectionId">
+                                <option value="">-- SELECT TARGET SECTION --</option>
+                                @if (_sections != null)
+                                {
+                                    @foreach (var sec in _sections)
+                                    {
+                                        <option value="@sec.Id">ALLOCATION UNIT: @sec.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Assessment Amount ($)</label>
+                        <div class="input-group-premium-warning">
+                            <i class="bi bi-currency-dollar"></i>
+                            <input type="number" class="form-control-premium" @bind="_generateAmount" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label-premium">Settlement Deadline</label>
+                        <div class="input-group-premium-warning">
+                            <i class="bi bi-calendar-event"></i>
+                            <input type="date" class="form-control-premium" @bind="_generateDueDate" />
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label-premium">Invoice Particulars</label>
+                        <div class="input-group-premium-warning">
+                            <i class="bi bi-card-text"></i>
+                            <input type="text" class="form-control-premium" @bind="_generateDesc" placeholder="e.g. Session 2026 Q1 Tuition" />
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 d-flex gap-3 mt-4 pt-2">
+                        <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold flex-grow-1 py-2" @onclick="() => _showGenerateModal = false">ABORT BATCH</button>
+                        <button type="button" class="btn btn-warning rounded-pill px-4 fw-bold flex-grow-1 py-2 shadow-warning text-dark" @onclick="HandleGenerateFees">COMMENCE RUN</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-warning { box-shadow: 0 10px 25px rgba(255, 193, 7, 0.3) !important; }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important; }
+    .shadow-xl { box-shadow: 0 15px 35px rgba(0,0,0,0.05) !important; }
+    
+    .loader-ring-warning {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #ffc107;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .glass-input { transition: all 0.3s ease; }
+    .glass-input:focus {
+        background-color: rgba(255,255,255,0.2) !important;
+        box-shadow: 0 0 15px rgba(255,255,255,0.1) !important;
+    }
+    
+    .id-orb { font-family: 'Outfit', sans-serif; letter-spacing: 0.5px; }
+    
+    .fw-extrabold { font-weight: 800; }
+    
+    .icon-orb-xs {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+    
+    .status-chip {
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .status-chip.settled { background-color: rgba(42, 157, 143, 0.1); color: #2a9d8f; }
+    .status-chip.delinquent { background-color: rgba(239, 35, 60, 0.1); color: #ef233c; }
+    .status-chip.pending { background-color: rgba(255, 193, 7, 0.1); color: #c29100; }
+    
+    .pulse-dot {
+        width: 6px;
+        height: 6px;
+        background-color: currentColor;
+        border-radius: 50%;
+        animation: dot-pulse 2s infinite;
+    }
+    
+    .hover-scale:hover { transform: scale(1.05) translateY(-2px); }
+    
+    .premium-table th { font-size: 0.65rem; letter-spacing: 1px; padding: 15px; }
+    .hover-row { transition: background-color 0.2s ease; }
+    .hover-row:hover { background-color: #fbfbfc !important; }
+
+    /* Modal Styling */
+    .modal-backdrop-premium {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(8px);
+        z-index: 1040;
+    }
+    .modal-custom-premium {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1050;
+        width: 100%;
+        max-width: 900px;
+        padding: 20px;
+    }
+    .modal-content-premium { display: flex; flex-direction: row; min-height: 500px; }
+    .modal-sidebar-premium { width: 35%; }
+    .modal-body-premium { width: 65%; position: relative; }
+    
+    .btn-close-premium {
+        background: #f8f9fa;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+    .btn-close-premium::before { content: "×"; font-size: 1.5rem; color: #6c757d; }
+    
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(0,0,0,0.4);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    .input-group-premium-warning { position: relative; display: flex; align-items: center; }
+    .input-group-premium-warning i { position: absolute; left: 1.25rem; color: #ffc107; font-size: 1.1rem; z-index: 5; }
+    
+    .form-control-premium {
+        width: 100%;
+        padding: 0.85rem 1rem 0.85rem 3.25rem;
+        background-color: #f8f9fa;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    .form-control-premium:focus {
+        background-color: white;
+        border-color: rgba(255, 193, 7, 0.4);
+        box-shadow: 0 5px 15px rgba(255, 193, 7, 0.08);
+        outline: none;
+    }
+    
+    .x-small { font-size: 0.65rem; }
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .line-height-lg { line-height: 1.7; }
+    .empty-state-orb { width: 100px; height: 100px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+    @@keyframes dot-pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @@keyframes slideUp { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+</style>
+
+@code {
+    private IEnumerable<Fee>? _fees;
+    private IEnumerable<Section>? _sections;
+    private bool _showGenerateModal = false;
+    private string _searchTerm = string.Empty;
+
+    private Guid _selectedSectionId;
+    private decimal _generateAmount = 500;
+    private string _generateDesc = "";
+    private DateTime _generateDueDate = DateTime.Today.AddDays(15);
+
+    private IEnumerable<Fee> FilteredFees => 
+        string.IsNullOrWhiteSpace(_searchTerm) 
+            ? _fees?.OrderByDescending(f => f.DueDate) ?? Enumerable.Empty<Fee>()
+            : _fees?.Where(f => f.Description.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) || 
+                             f.StudentId.ToString().Contains(_searchTerm, StringComparison.OrdinalIgnoreCase))
+                   .OrderByDescending(f => f.DueDate) ?? Enumerable.Empty<Fee>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        _sections = await Http.GetFromJsonAsync<IEnumerable<Section>>("api/Classes/Sections");
+    }
+
+    private async Task LoadData()
+    {
+        _fees = await Http.GetFromJsonAsync<IEnumerable<Fee>>("api/Fees");
+    }
+
+    private async Task HandleGenerateFees()
+    {
+        if (_selectedSectionId == Guid.Empty) return;
+
+        var url = $"api/Fees/GenerateForSection/{_selectedSectionId}?amount={_generateAmount}&description={Uri.EscapeDataString(_generateDesc)}&dueDate={_generateDueDate:yyyy-MM-dd}";
+        var response = await Http.PostAsJsonAsync(url, _generateAmount);
+        
+        if (response.IsSuccessStatusCode)
+        {
+            _showGenerateModal = false;
+            await LoadData();
+        }
+    }
+
+    private async Task MarkAsPaid(Guid feeId)
+    {
+        var response = await Http.PutAsync($"api/Fees/{feeId}/Pay", null);
+        if (response.IsSuccessStatusCode)
+        {
+            await LoadData();
+        }
+    }
+}

@@ -1,0 +1,201 @@
+@page "/my-marks"
+@using School.BlazorUI.Services
+@using School.Application.DTOs
+@using School.Domain.Entities
+@using System.Security.Claims
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize(Roles = "Student")]
+
+<PageTitle>Academic Performance - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Header Hero -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-8 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="icon-box-md bg-warning-soft text-warning">
+                        <i class="bi bi-award-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bolder text-dark mb-0">Gradebook Registry</h2>
+                        <span class="badge bg-light text-muted border px-2 py-1 text-uppercase">Assessment Metrics</span>
+                    </div>
+                </div>
+                <p class="text-muted mb-0" style="max-width: 600px;">
+                    Track your intellectual progress through detailed examination results and cumulative performance scoring. Maintain your GPA by reviewing assessment feedback provided by instructors.
+                </p>
+            </div>
+            <div class="col-md-4 bg-light d-flex align-items-center justify-content-center p-4">
+                <div class="text-center">
+                    <div class="gpa-card bg-white shadow-sm rounded-4 p-3 border border-warning border-opacity-25" style="min-width: 150px;">
+                        <h6 class="text-uppercase text-muted x-small fw-bold mb-1">Average Perf.</h6>
+                        <h2 class="fw-bolder mb-0 text-warning">@CalculateAveragePercentage()%</h2>
+                        <span class="small fw-bold text-muted">Grade: @CalculateCumulativeGrade()</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (_marks == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="spinner-border text-warning mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+            <p class="text-muted fw-medium py-2">Compiling academic results...</p>
+        </div>
+    }
+    else if (!_marks.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5">
+            <div class="card-body">
+                <div class="empty-state-icon bg-light text-muted mx-auto mb-4">
+                    <i class="bi bi-journal-text display-4"></i>
+                </div>
+                <h4 class="fw-bold text-dark">No evaluations yet</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    Administrative grading is in progress. Your marks will appear here once the examination department publishes them.
+                </p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+            @foreach (var mark in _marks)
+            {
+                <div class="col">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden result-card transition-all v-hover">
+                        <!-- Card Header Like a mini certificate -->
+                        <div class="card-header bg-white border-bottom border-light py-3 px-4 d-flex justify-content-between align-items-center">
+                            <span class="badge bg-light text-muted border px-2 py-1 small fw-bold">TERM EXAMINATION</span>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-muted p-0 shadow-none"><i class="bi bi-share"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+                                <div class="text-start">
+                                    <h5 class="fw-bolder text-dark mb-1">Academic Result</h5>
+                                    <small class="text-muted d-block">Exam Reference #@mark.ExamId.ToString().Substring(0, 8).ToUpper()</small>
+                                </div>
+                                <div class="grade-badge bg-warning bg-opacity-10 text-warning rounded-circle d-flex align-items-center justify-content-center fw-bolder fs-4" style="width: 54px; height: 54px;">
+                                    @CalculateGrade(mark.ObtainedMarks, mark.TotalMarks)
+                                </div>
+                            </div>
+                            
+                            <div class="score-display text-center py-3 bg-light rounded-4 mb-4 border border-light">
+                                <div class="d-flex align-items-end justify-content-center gap-2">
+                                    <h1 class="display-5 fw-bolder text-dark mb-0">@mark.ObtainedMarks</h1>
+                                    <span class="h4 text-muted mb-2">/ @mark.TotalMarks</span>
+                                </div>
+                                <p class="text-muted small fw-bold text-uppercase mt-2 mb-0">Points Secured</p>
+                            </div>
+
+                            <div class="progress rounded-pill mb-3" style="height: 6px;">
+                                <div class="progress-bar bg-warning rounded-pill" style="width: @((double)mark.ObtainedMarks/mark.TotalMarks*100)%"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-light border-0 px-4 py-3 d-flex justify-content-between align-items-center">
+                            <small class="text-muted"><i class="bi bi-shield-check me-1"></i> Official Record</small>
+                            <button class="btn btn-white btn-sm border shadow-sm rounded-pill px-3 fw-bold">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private IEnumerable<Mark>? _marks;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var studentIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (studentIdClaim != null && Guid.TryParse(studentIdClaim.Value, out var studentId))
+        {
+            _marks = await Http.GetFromJsonAsync<IEnumerable<Mark>>($"api/Management/Marks/Student/{studentId}");
+        }
+    }
+
+    private string CalculateGrade(int obtained, int total)
+    {
+        if (total == 0) return "N/A";
+        var percentage = (double)obtained / total * 100;
+        if (percentage >= 90) return "A+";
+        if (percentage >= 80) return "A";
+        if (percentage >= 70) return "B";
+        if (percentage >= 60) return "C";
+        if (percentage >= 50) return "D";
+        return "F";
+    }
+
+    private string CalculateAveragePercentage()
+    {
+        if (_marks == null || !_marks.Any()) return "0";
+        var totalPossible = _marks.Sum(m => m.TotalMarks);
+        var totalObtained = _marks.Sum(m => m.ObtainedMarks);
+        if (totalPossible == 0) return "0";
+        return ((double)totalObtained / totalPossible * 100).ToString("F1");
+    }
+
+    private string CalculateCumulativeGrade()
+    {
+        if (_marks == null || !_marks.Any()) return "N/A";
+        var avg = double.Parse(CalculateAveragePercentage());
+        if (avg >= 90) return "A+";
+        if (avg >= 80) return "A";
+        if (avg >= 70) return "B";
+        if (avg >= 60) return "C";
+        if (avg >= 50) return "D";
+        return "F";
+    }
+}
+
+<style>
+    .icon-box-md {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bg-warning-soft { background-color: rgba(244, 162, 97, 0.1); }
+
+    .v-hover:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1) !important;
+    }
+
+    .x-small { font-size: 0.65rem; }
+
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-white { background-color: white; color: #495057; }
+    .btn-white:hover { background-color: #f8f9fa; border-color: #dee2e6; }
+
+    .animate-fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>

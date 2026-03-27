@@ -1,0 +1,216 @@
+@page "/login"
+@using School.Application.DTOs
+@using School.BlazorUI.Services
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Login - EduManage System</PageTitle>
+
+<div class="login-wrapper position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
+    <div class="row w-100 h-100 g-0">
+        <!-- Visual Column -->
+        <div class="col-lg-7 d-none d-lg-flex flex-column justify-content-center p-5 text-white position-relative overflow-hidden" 
+             style="background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);">
+            
+            <div class="position-relative z-index-1 animate-slide-up">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="logo-box bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-3 d-flex align-items-center justify-content-center shadow-lg" style="backdrop-filter: blur(10px);">
+                        <i class="bi bi-mortarboard-fill fs-1 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="fw-bolder display-4 mb-0">EduManage</h1>
+                        <span class="badge bg-white bg-opacity-20 text-white border border-white border-opacity-20 px-3 py-1 rounded-pill fw-light">NEXT-GEN ERP</span>
+                    </div>
+                </div>
+                
+                <h2 class="display-6 fw-bold mb-4" style="max-width: 500px">Precision Intelligence for Modern Education.</h2>
+                <p class="lead opacity-75 mb-5" style="max-width: 600px">
+                    Empower your institution with a unified ecosystem for academic excellence, administrative efficiency, and student success.
+                </p>
+
+                <div class="row g-4 mt-2">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-circle rounded-circle border border-white border-opacity-20 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; min-width: 48px">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <span class="small fw-bold lh-sm">Secure Identity Assurance</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-circle rounded-circle border border-white border-opacity-20 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; min-width: 48px">
+                                <i class="bi bi-lightning-charge"></i>
+                            </div>
+                            <span class="small fw-bold lh-sm">Real-time Analytics</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-circle rounded-circle border border-white border-opacity-20 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px; min-width: 48px">
+                                <i class="bi bi-cloud-arrow-up"></i>
+                            </div>
+                            <span class="small fw-bold lh-sm">Cloud Native Architecture</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Background Decoration -->
+            <div class="blob position-absolute" style="width: 500px; height: 500px; top: -100px; left: -100px; background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 70%); border-radius: 50%;"></div>
+            <div class="blob position-absolute" style="width: 300px; height: 300px; bottom: 50px; right: -50px; background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%); border-radius: 50%;"></div>
+        </div>
+
+        <!-- Form Column -->
+        <div class="col-lg-5 d-flex align-items-center justify-content-center p-4 bg-white">
+            <div class="login-card p-4 p-md-5 w-100" style="max-width: 450px;">
+                <div class="text-center mb-5 animate-scale-in">
+                    <h2 class="fw-bolder text-dark mb-2">Welcome Back</h2>
+                    <p class="text-muted">Enter your credentials to access your portal.</p>
+                </div>
+
+                <EditForm Model="_loginDto" OnValidSubmit="HandleLogin">
+                    <DataAnnotationsValidator />
+                    
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Institutional Email</label>
+                        <div class="input-group input-group-lg border shadow-xs rounded-4 overflow-hidden bg-light border-light transition-all focus-within">
+                            <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-envelope"></i></span>
+                            <InputText @bind-Value="_loginDto.Email" class="form-control bg-transparent border-0 shadow-none ps-2" placeholder="e.g. educator@edu.com" />
+                        </div>
+                        <div class="text-danger small mt-1"><ValidationMessage For="@(() => _loginDto.Email)" /></div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <div class="d-flex justify-content-between mb-2">
+                             <label class="form-label small fw-bold text-muted text-uppercase mb-0">Secure Key</label>
+                             <a href="#" class="small text-primary text-decoration-none fw-bold">Forgot?</a>
+                        </div>
+                        <div class="input-group input-group-lg border shadow-xs rounded-4 overflow-hidden bg-light border-light transition-all focus-within">
+                            <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-shield-lock"></i></span>
+                            <InputText @bind-Value="_loginDto.Password" type="@_passwordInputType" class="form-control bg-transparent border-0 shadow-none ps-2" placeholder="••••••••" />
+                            <button class="btn btn-link border-0 text-muted shadow-none" type="button" @onclick="TogglePasswordVisibility">
+                                <i class="@_passwordIconClass"></i>
+                            </button>
+                        </div>
+                        <div class="text-danger small mt-1"><ValidationMessage For="@(() => _loginDto.Password)" /></div>
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(_errorMessage))
+                    {
+                        <div class="alert alert-danger bg-danger bg-opacity-10 border-0 text-danger rounded-4 px-4 d-flex align-items-center gap-3 mb-4 animate-shake" role="alert">
+                            <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+                            <div class="small fw-bold">@_errorMessage</div>
+                        </div>
+                    }
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold py-3 shadow-lg-primary mb-4 transition-all hover-up" disabled="@_isLoading">
+                        @if (_isLoading)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span>Validating Tokens...</span>
+                        }
+                        else
+                        {
+                            <span>Establish Session</span>
+                            <i class="bi bi-arrow-right-short ms-2 fs-5"></i>
+                        }
+                    </button>
+                    
+                    <div class="text-center">
+                        <span class="text-muted small">New to the platform?</span> 
+                        <a href="/register" class="text-decoration-none fw-bold text-primary small ms-1">Initialize Registry</a>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginDto _loginDto = new();
+    private string? _errorMessage;
+    private bool _isLoading;
+    
+    // Password toggle
+    private bool _showPassword = false;
+    private string _passwordInputType => _showPassword ? "text" : "password";
+    private string _passwordIconClass => _showPassword ? "bi bi-eye-slash" : "bi bi-eye";
+
+    private void TogglePasswordVisibility()
+    {
+        _showPassword = !_showPassword;
+    }
+
+    private async Task HandleLogin()
+    {
+        _errorMessage = null;
+        _isLoading = true;
+        
+        try
+        {
+            var result = await AuthService.Login(_loginDto);
+            if (result.IsAuthSuccessful)
+            {
+                NavigationManager.NavigateTo("/");
+            }
+            else
+            {
+                _errorMessage = result.ErrorMessage;
+            }
+        }
+        catch (Exception)
+        {
+            _errorMessage = "Network infrastructure unreachable. Please verify connectivity.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}
+
+<style>
+    .login-wrapper { z-index: 1000; background-color: #f8f9fa; }
+    
+    .logo-box { width: 80px; height: 80px; }
+    
+    .shadow-xs { box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+    .shadow-lg-primary { box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3); }
+    
+    .focus-within:focus-within {
+        border-color: #4361ee !important;
+        background-color: white !important;
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1) !important;
+    }
+    
+    .hover-up:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(67, 97, 238, 0.4); }
+    
+    .animate-slide-up {
+        animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    
+    .animate-scale-in {
+        animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    
+    .animate-shake {
+        animation: shake 0.5s ease;
+    }
+
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @@keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    
+    @@keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
+    }
+</style>

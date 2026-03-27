@@ -1,0 +1,213 @@
+@page "/teacher-dashboard"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Teacher")]
+
+<PageTitle>Faculty Command Center - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Premium Faculty Header -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary p-2 rounded-3 shadow-primary">
+                        <i class="bi bi-speedometer2 fs-4 text-white"></i>
+                    </div>
+                    <h6 class="text-primary fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Faculty Ecosystem</h6>
+                </div>
+                <h1 class="display-5 fw-bolder mb-2">Faculty <span class="text-primary">Command</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 650px;">
+                    Centralized hub for managing academic delivery, student engagement metrics, and assessment synchronizations.
+                </p>
+            </div>
+            <div class="mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-3">
+                <div class="p-3 rounded-4 border border-white border-opacity-10 bg-white bg-opacity-5 d-flex align-items-center gap-3">
+                    <div class="icon-orb bg-success shadow-success small"><i class="bi bi-person-check-fill"></i></div>
+                    <div>
+                        <div class="x-small opacity-50 fw-bold">SESSION STATUS</div>
+                        <div class="fw-bold text-success small">ACTIVE ENROLLMENT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Attendance Control Node -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card portal-card border-0 shadow-sm h-100 rounded-4 overflow-hidden position-relative">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="mb-4">
+                        <div class="icon-orb bg-info shadow-info mb-3">
+                            <i class="bi bi-calendar-check-fill fs-4 text-white"></i>
+                        </div>
+                        <h4 class="fw-bolder text-dark">Attendance Registry</h4>
+                        <p class="text-muted small">Execute student presence verification protocols for active session roll calls.</p>
+                    </div>
+                    <div class="mt-auto">
+                        <hr class="opacity-05 my-3" />
+                        <a href="/attendance" class="btn btn-info w-100 rounded-pill py-3 fw-bold text-white shadow-info transition-all hover-scale">
+                            <i class="bi bi-clipboard-check me-2"></i> INITIATE ROLL CALL
+                        </a>
+                    </div>
+                </div>
+                <div class="decoration-orb bg-info opacity-05"></div>
+            </div>
+        </div>
+
+        <!-- Gradebook Input Node -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card portal-card border-0 shadow-sm h-100 rounded-4 overflow-hidden position-relative">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="mb-4">
+                        <div class="icon-orb bg-success shadow-success mb-3">
+                            <i class="bi bi-journal-plus fs-4 text-white"></i>
+                        </div>
+                        <h4 class="fw-bolder text-dark">Gradebook Input</h4>
+                        <p class="text-muted small">Synchronize academic marks for examination nodes and term evaluations.</p>
+                    </div>
+                    <div class="mt-auto">
+                        <hr class="opacity-05 my-3" />
+                        <a href="/enter-marks" class="btn btn-success w-100 rounded-pill py-3 fw-bold text-white shadow-success transition-all hover-scale">
+                            <i class="bi bi-pencil-square me-2"></i> RECORD ASSESSMENT
+                        </a>
+                    </div>
+                </div>
+                <div class="decoration-orb bg-success opacity-05"></div>
+            </div>
+        </div>
+
+        <!-- Curriculum Context Node -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card portal-card border-0 shadow-sm h-100 rounded-4 overflow-hidden position-relative">
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="mb-4">
+                        <div class="icon-orb bg-primary shadow-primary mb-3">
+                            <i class="bi bi-file-earmark-text-fill fs-4 text-white"></i>
+                        </div>
+                        <h4 class="fw-bolder text-dark">Assigned Subjects</h4>
+                        <p class="text-muted small">Review and manage curriculum mappings for your assigned academic clusters.</p>
+                    </div>
+                    <div class="mt-auto">
+                        <hr class="opacity-05 my-3" />
+                        <a href="/my-subjects" class="btn btn-primary w-100 rounded-pill py-3 fw-bold text-white shadow-primary transition-all hover-scale">
+                            <i class="bi bi-boxes me-2"></i> VIEW CURRICULUM
+                        </a>
+                    </div>
+                </div>
+                <div class="decoration-orb bg-primary opacity-05"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Insights -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 border-start border-primary border-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bolder mb-0">Engagement Metrics</h5>
+                    <span class="badge bg-light text-muted px-3 py-2 rounded-pill border fw-bold x-small">CURRENT TERM</span>
+                </div>
+                <div class="row g-3">
+                    @for(int i=0; i<4; i++) {
+                        <div class="col-md-3 col-6">
+                            <div class="p-3 rounded-4 bg-light text-center border border-light transition-all hover-row">
+                                <div class="h4 fw-extrabold text-primary mb-1">@(85 + i*2)%</div>
+                                <div class="x-small text-muted fw-bold">AVG SCORE</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="mt-5 p-4 rounded-4 bg-dark text-white position-relative overflow-hidden">
+                    <div class="position-relative z-index-2">
+                        <h6 class="fw-bold text-primary small mb-3">SYSTEM ADVISORY</h6>
+                        <p class="small opacity-75 mb-0">All curriculum nodes are currently synchronized with the institutional core. Gradebook locks will trigger in 72 hours.</p>
+                    </div>
+                    <i class="bi bi-shield-lock position-absolute opacity-05" style="font-size: 8rem; right: -20px; bottom: -20px;"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                <h5 class="fw-bolder mb-4">Upcoming Benchmarks</h5>
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-light border border-light">
+                        <div class="date-orb bg-white shadow-xs rounded-3 text-center d-flex flex-column justify-content-center">
+                            <span class="x-small fw-bold text-primary">OCT</span>
+                            <span class="fw-extrabold text-dark">12</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span class="d-block fw-bold text-dark small">Mid-Term Review</span>
+                            <span class="text-muted x-small fw-bold">SYST-ID: 88492</span>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-light border border-light">
+                        <div class="date-orb bg-white shadow-xs rounded-3 text-center d-flex flex-column justify-content-center">
+                            <span class="x-small fw-bold text-primary">OCT</span>
+                            <span class="fw-extrabold text-dark">15</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span class="d-block fw-bold text-dark small">Lab Assessment</span>
+                            <span class="text-muted x-small fw-bold">SYST-ID: 99281</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-primary { box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3) !important; }
+    .shadow-success { box-shadow: 0 10px 25px rgba(42, 157, 143, 0.3) !important; }
+    .shadow-info { box-shadow: 0 10px 25px rgba(0, 180, 216, 0.3) !important; }
+    .shadow-xs { box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    
+    .icon-orb {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .portal-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #f0f2f5;
+    }
+    .portal-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08) !important;
+        border-color: rgba(67, 97, 238, 0.2);
+    }
+    
+    .decoration-orb {
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        top: -50px;
+        right: -50px;
+        z-index: 0;
+    }
+    
+    .date-orb { width: 44px; height: 44px; flex-shrink: 0; }
+    
+    .fw-extrabold { font-weight: 800; }
+    .x-small { font-size: 0.65rem; }
+    .letter-spacing-1 { letter-spacing: 1px; }
+
+    .hover-scale:hover { transform: scale(1.02); }
+    .hover-row:hover { background-color: #f8f9fa !important; transform: scale(1.02); }
+
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>

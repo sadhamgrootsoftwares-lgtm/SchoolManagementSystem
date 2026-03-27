@@ -1,0 +1,304 @@
+@page "/students/add"
+@page "/students/edit/{Id:guid}"
+@using School.Application.DTOs
+@using School.BlazorUI.Services
+@inject IStudentService StudentService
+@inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>@Title Student Profile - EduManage</PageTitle>
+
+<div class="container-fluid py-5 animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-xxl-8">
+            <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-white">
+                <div class="row g-0">
+                    <!-- Visual Sidebar Context -->
+                    <div class="col-lg-4 bg-dark text-white p-5 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-relative z-index-2">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div class="bg-primary p-2 rounded-3 shadow-primary">
+                                    <i class="bi @(Id == null ? "bi-person-plus-fill" : "bi-person-gear") fs-4"></i>
+                                </div>
+                                <h6 class="text-primary fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Data Entry</h6>
+                            </div>
+                            <h2 class="display-6 fw-bolder mb-3">@Title <span class="text-primary">Profile</span></h2>
+                            <p class="opacity-75 small line-height-lg">
+                                @(Id == null 
+                                    ? "Initialize a new academic identity. Ensure all primary registration fields are synchronized with paper records before committing to the digital registry." 
+                                    : "Modify established student parameters. All changes are logged in the institutional audit trail for compliance and tracking.")
+                            </p>
+                            
+                            <div class="mt-5 pt-4 border-top border-white border-opacity-10">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="icon-orb-sm bg-white bg-opacity-10"><i class="bi bi-shield-check text-success"></i></div>
+                                    <span class="small fw-bold opacity-75">Encrypted Transmission</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="icon-orb-sm bg-white bg-opacity-10"><i class="bi bi-hdd-network text-primary"></i></div>
+                                    <span class="small fw-bold opacity-75">Real-time Cluster Sync</span>
+                                </div>
+                            </div>
+                        </div>
+                        <i class="bi bi-fingerprint position-absolute opacity-05" style="font-size: 15rem; bottom: -30px; left: -20px; z-index: 1;"></i>
+                    </div>
+
+                    <!-- Form Content Area -->
+                    <div class="col-lg-8 p-4 p-md-5">
+                        @if (Id != null && studentDto == null)
+                        {
+                            <div class="d-flex flex-column align-items-center justify-content-center py-5">
+                                <div class="loader-ring-sm mb-3"></div>
+                                <p class="text-muted small fw-bold animate-pulse">RETRIVING RECORDS...</p>
+                            </div>
+                        }
+                        else 
+                        {
+                            <EditForm Model="@(Id == null ? (object)createStudentDto : studentDto!)" OnValidSubmit="HandleSubmit">
+                                <DataAnnotationsValidator />
+                                
+                                <div class="row g-4">
+                                    <div class="col-12 mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="h6 fw-bolder text-dark mb-0">Institutional Credentials</span>
+                                            <div class="badge bg-light text-muted border px-2 py-1 x-small fw-bold">REQUIRED</div>
+                                        </div>
+                                        <p class="text-muted small mb-0">Legal and administrative identifiers for the student entity.</p>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <label class="form-label-premium">Registration ID</label>
+                                        <div class="input-group-premium">
+                                            <i class="bi bi-qr-code-scan"></i>
+                                            @if (Id == null) {
+                                                <InputText class="form-control-premium" @bind-Value="createStudentDto.RegistrationNumber" placeholder="SMS-2024-XXXX" />
+                                            } else {
+                                                <InputText class="form-control-premium" @bind-Value="studentDto!.RegistrationNumber" />
+                                            }
+                                        </div>
+                                        <ValidationMessage For="@(() => (Id == null ? createStudentDto.RegistrationNumber : studentDto!.RegistrationNumber))" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label-premium">First Name</label>
+                                        <div class="input-group-premium">
+                                            <i class="bi bi-person"></i>
+                                            @if (Id == null) {
+                                                <InputText class="form-control-premium" @bind-Value="createStudentDto.FirstName" placeholder="John" />
+                                            } else {
+                                                <InputText class="form-control-premium" @bind-Value="studentDto!.FirstName" />
+                                            }
+                                        </div>
+                                        <ValidationMessage For="@(() => (Id == null ? createStudentDto.FirstName : studentDto!.FirstName))" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label-premium">Last Name</label>
+                                        <div class="input-group-premium">
+                                            <i class="bi bi-person-fill"></i>
+                                            @if (Id == null) {
+                                                <InputText class="form-control-premium" @bind-Value="createStudentDto.LastName" placeholder="Doe" />
+                                            } else {
+                                                <InputText class="form-control-premium" @bind-Value="studentDto!.LastName" />
+                                            }
+                                        </div>
+                                        <ValidationMessage For="@(() => (Id == null ? createStudentDto.LastName : studentDto!.LastName))" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <label class="form-label-premium">Birth Date Registry</label>
+                                        <div class="input-group-premium">
+                                            <i class="bi bi-calendar-event"></i>
+                                            @if (Id == null) {
+                                                <InputDate class="form-control-premium" @bind-Value="createStudentDto.DateOfBirth" />
+                                            } else {
+                                                <InputDate class="form-control-premium" @bind-Value="studentDto!.DateOfBirth" />
+                                            }
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 mt-4 pt-3">
+                                        <div class="alert alert-primary border-0 rounded-4 bg-primary bg-opacity-10 d-flex gap-3 p-3">
+                                            <i class="bi bi-info-circle-fill fs-4 text-primary"></i>
+                                            <div class="small text-dark opacity-75">
+                                                <strong>Security Protocol:</strong> Completing this action will generate a unique system access token for the student. Please ensure information matches verified identity documents.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Error Feedback -->
+                                    @if (!_isSuccessful && !_isSubmitting && _hasSubmitted)
+                                    {
+                                        <div class="col-12 mt-3 animate-shake">
+                                            <div class="alert alert-danger border-0 rounded-4 bg-danger bg-opacity-10 d-flex gap-3 p-3">
+                                                <i class="bi bi-exclamation-triangle-fill fs-4 text-danger"></i>
+                                                <div class="small text-danger fw-bold">
+                                                    DATABASE REJECTION: The system could not commit these changes. Please verify registration constraints and try again.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- Action Buttons -->
+                                    <div class="col-12 d-flex flex-column flex-md-row gap-3 mt-4">
+                                        <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold py-2 order-2 order-md-1" @onclick="Cancel">
+                                            <i class="bi bi-x-circle me-2"></i> ABORT PROCESS
+                                        </button>
+                                        <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold py-2 order-1 order-md-2 flex-grow-1 shadow-primary text-white" disabled="@_isSubmitting">
+                                            @if (_isSubmitting)
+                                            {
+                                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                                <span class="letter-spacing-1">ENCRYPTING...</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-shield-lock-fill me-2"></i>
+                                                <span class="letter-spacing-1">@(Id == null ? "COMMIT REGISTRATION" : "SYNCHRONIZE UPDATE")</span>
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            </EditForm>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2.25rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-primary { box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3) !important; }
+    
+    .icon-orb-sm {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(0,0,0,0.4);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .input-group-premium {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    
+    .input-group-premium i {
+        position: absolute;
+        left: 1.25rem;
+        color: var(--bs-primary);
+        font-size: 1.1rem;
+        z-index: 5;
+    }
+    
+    .form-control-premium {
+        width: 100%;
+        padding: 0.85rem 1rem 0.85rem 3.25rem;
+        background-color: #f8f9fa;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        color: #212529;
+    }
+    
+    .form-control-premium:focus {
+        background-color: white;
+        border-color: rgba(67, 97, 238, 0.2);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.08);
+        outline: none;
+    }
+    
+    .loader-ring-sm {
+        width: 32px;
+        height: 32px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #4361ee;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .x-small { font-size: 0.65rem; }
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .line-height-lg { line-height: 1.7; }
+
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    private CreateStudentDto createStudentDto = new CreateStudentDto { DateOfBirth = DateTime.Today.AddYears(-10) };
+    private StudentDto? studentDto;
+    private bool _isSubmitting = false;
+    private bool _isSuccessful = true;
+    private bool _hasSubmitted = false;
+
+    private string Title => Id == null ? "Add" : "Edit";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id != null)
+        {
+            studentDto = await StudentService.GetStudent(Id.Value);
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        _isSubmitting = true;
+        _hasSubmitted = true;
+        try 
+        {
+            bool success;
+            if (Id == null)
+            {
+                success = await StudentService.AddStudent(createStudentDto);
+            }
+            else if (studentDto != null)
+            {
+                success = await StudentService.UpdateStudent(studentDto);
+            }
+            else
+            {
+                success = false;
+            }
+
+            _isSuccessful = success;
+            if (success)
+            {
+                NavigationManager.NavigateTo("/students");
+            }
+        }
+        finally 
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/students");
+    }
+}

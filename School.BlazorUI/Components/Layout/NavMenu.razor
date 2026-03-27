@@ -1,0 +1,209 @@
+
+<div class="top-row ps-4 navbar navbar-dark bg-transparent border-bottom border-white border-opacity-10 d-flex align-items-center">
+    <div class="container-fluid py-3">
+        <a class="navbar-brand d-flex align-items-center gap-3 py-0" href="">
+            <div class="logo-sidebar bg-primary p-2 rounded-3 shadow-sm d-flex align-items-center justify-content-center">
+                <i class="bi bi-mortarboard-fill fs-5 text-white"></i>
+            </div>
+            <div class="sidebar-brand-text">
+                <span class="fs-5 fw-bolder text-white d-block lh-1">EduManage</span>
+                <span class="x-small text-white opacity-50 fw-bold letter-spacing-1">CORE ECOSYSTEM</span>
+            </div>
+        </a>
+    </div>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler d-none" />
+
+<div class="nav-scrollable custom-scrollbar py-3" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="nav flex-column px-3 gap-1">
+        
+        <div class="nav-item mb-2">
+            <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="" Match="NavLinkMatch.All">
+                <div class="nav-icon-box"><i class="bi bi-house-door"></i></div>
+                <span class="fw-medium">Overview</span>
+            </NavLink>
+        </div>
+
+        <AuthorizeView Roles="Admin">
+            <Authorized>
+                <div class="nav-section-header">ADMINISTRATION</div>
+                
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="admin">
+                        <div class="nav-icon-box"><i class="bi bi-speedometer2"></i></div>
+                        <span class="fw-medium">Command Center</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="students">
+                        <div class="nav-icon-box"><i class="bi bi-people"></i></div>
+                        <span class="fw-medium">Student Registry</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="teachers">
+                        <div class="nav-icon-box"><i class="bi bi-person-badge"></i></div>
+                        <span class="fw-medium">Faculty Directory</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="classes">
+                        <div class="nav-icon-box"><i class="bi bi-building"></i></div>
+                        <span class="fw-medium">Academic Structure</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="subjects">
+                        <div class="nav-icon-box"><i class="bi bi-book"></i></div>
+                        <span class="fw-medium">Curriculum</span>
+                    </NavLink>
+                </div>
+                
+                <div class="nav-section-header mt-3">OPERATIONS</div>
+                
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="fees">
+                        <div class="nav-icon-box"><i class="bi bi-cash-stack"></i></div>
+                        <span class="fw-medium">Fiscal Ledger</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="manage-exams">
+                        <div class="nav-icon-box"><i class="bi bi-journal-text"></i></div>
+                        <span class="fw-medium">Assessment Ops</span>
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Teacher">
+            <Authorized>
+                <div class="nav-section-header">FACULTY PORTAL</div>
+                
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="teacher-dashboard">
+                        <div class="nav-icon-box"><i class="bi bi-speedometer2"></i></div>
+                        <span class="fw-medium">Dashboard</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="attendance">
+                        <div class="nav-icon-box"><i class="bi bi-calendar-check"></i></div>
+                        <span class="fw-medium">Daily Roll Call</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="enter-marks">
+                        <div class="nav-icon-box"><i class="bi bi-pencil-square"></i></div>
+                        <span class="fw-medium">Gradebook Input</span>
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Student">
+            <Authorized>
+                <div class="nav-section-header">ACADEMIC PORTAL</div>
+                
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="student-dashboard">
+                        <div class="nav-icon-box"><i class="bi bi-mortarboard"></i></div>
+                        <span class="fw-medium">Overview</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="my-marks">
+                        <div class="nav-icon-box"><i class="bi bi-award"></i></div>
+                        <span class="fw-medium">My Results</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="my-fees">
+                        <div class="nav-icon-box"><i class="bi bi-wallet2"></i></div>
+                        <span class="fw-medium">My Financials</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item">
+                    <NavLink class="nav-link rounded-3 px-3 py-2 transition-all d-flex align-items-center gap-3" href="my-attendance">
+                        <div class="nav-icon-box"><i class="bi bi-calendar-check"></i></div>
+                        <span class="fw-medium">My Attendance</span>
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+    </nav>
+</div>
+
+<style>
+    .logo-sidebar { width: 38px; height: 38px; }
+    .x-small { font-size: 0.62rem; }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    
+    .nav-section-header {
+        font-size: 0.65rem;
+        font-weight: 800;
+        color: rgba(255,255,255,0.4);
+        letter-spacing: 1.5px;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        padding-left: 1rem;
+    }
+    
+    .nav-icon-box {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: rgba(255,255,255,0.05);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        font-size: 1.1rem;
+        color: rgba(255,255,255,0.7);
+        flex-shrink: 0;
+    }
+
+    .nav-icon-box i {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        line-height: 1;
+        margin: 0;
+    }
+
+    .nav-link {
+        color: rgba(255,255,255,0.7) !important;
+        background: transparent !important;
+        border: 1px solid transparent;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    }
+    
+    .nav-link:hover {
+        background-color: rgba(255,255,255,0.08) !important;
+        color: white !important;
+    }
+    
+    .nav-link:hover .nav-icon-box {
+        background-color: var(--bs-primary);
+        color: white;
+        transform: scale(1.1);
+    }
+    
+    .nav-link.active {
+        background-color: rgba(67, 97, 238, 0.15) !important;
+        border-color: rgba(67, 97, 238, 0.3);
+        color: white !important;
+    }
+    
+    .nav-link.active .nav-icon-box {
+        background-color: #4361ee;
+        color: white;
+        box-shadow: 0 4px 10px rgba(67, 97, 238, 0.4);
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+</style>

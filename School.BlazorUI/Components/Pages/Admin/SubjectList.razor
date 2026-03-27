@@ -1,0 +1,237 @@
+@page "/subjects"
+@using School.Application.DTOs
+@using School.BlazorUI.Services
+@inject HttpClient Http
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Curriculum Registry - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Premium Curriculum Header -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-info p-2 rounded-3 shadow-info">
+                        <i class="bi bi-book-half fs-4 text-white"></i>
+                    </div>
+                    <h6 class="text-info fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Academic Framework</h6>
+                </div>
+                <h1 class="display-5 fw-bolder mb-2">Curriculum <span class="text-info">Registry</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 600px;">
+                    Define institutional course offerings, map faculty expertise, and manage core academic subjects.
+                </p>
+            </div>
+            <div class="mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-3">
+                <div class="search-container position-relative">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" @bind-value="_searchTerm" @bind-value:event="oninput" 
+                           class="form-control rounded-pill bg-white bg-opacity-10 border-white border-opacity-10 text-white ps-5 py-2 glass-input shadow-none" 
+                           placeholder="Search curriculum..." style="min-width: 250px;" />
+                </div>
+                <button class="btn btn-info rounded-pill px-4 fw-bold shadow-info d-flex align-items-center justify-content-center gap-2 text-white" @onclick="AddSubject">
+                    <i class="bi bi-journal-plus"></i> <span>Add Subject</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    @if (_subjects == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="loader-ring-info mb-3"></div>
+            <p class="text-muted fw-medium animate-pulse">Syncing curriculum registry...</p>
+        </div>
+    }
+    else if (!FilteredSubjects.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5 animate-fade-in">
+            <div class="card-body">
+                <div class="empty-state-orb mx-auto mb-4 bg-light text-muted">
+                    <i class="bi bi-journal-x fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Registry is empty</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    No academic subjects match your query. Consider adding new course definitions to build the curriculum.
+                </p>
+                <button class="btn btn-outline-info rounded-pill px-4 fw-bold" @onclick="AddSubject">Initialize First Subject</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4 mb-4">
+            @foreach (var subject in FilteredSubjects)
+            {
+                <div class="col-xl-4 col-md-6">
+                    <div class="card subject-premium-card border-0 shadow-sm transition-all h-100 overflow-hidden">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+                                <div class="subject-tag bg-info bg-opacity-10 text-info fw-bold px-3 py-1 rounded-pill small border border-info border-opacity-10">
+                                    @subject.Code
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-icon-sm rounded-circle text-muted" type="button" data-bs-toggle="dropdown">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg rounded-3">
+                                        <li><a class="dropdown-item py-2" href="javascript:void(0)" @onclick="() => EditSubject(subject.Id)"><i class="bi bi-pencil-square me-2 text-primary"></i> Edit Metadata</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" @onclick="() => DeleteSubject(subject.Id)"><i class="bi bi-trash3 me-2"></i> Purge Subject</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <h5 class="fw-bolder text-dark mb-3">@subject.Name</h5>
+                            
+                            <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4 border border-light transition-hover">
+                                <div class="faculty-avatar-box bg-white shadow-xs rounded-circle d-flex align-items-center justify-content-center border" style="width: 48px; height: 48px;">
+                                    <i class="bi bi-person-workspace @(subject.TeacherName != null ? "text-success" : "text-muted") fs-4"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <span class="d-block text-muted x-small fw-bold text-uppercase letter-spacing-1">Faculty Lead</span>
+                                    <span class="fw-bold text-dark">@(subject.TeacherName ?? "UNASSIGNED")</span>
+                                </div>
+                                @if (subject.TeacherName == null)
+                                {
+                                    <span class="badge bg-warning bg-opacity-10 text-warning px-2 py-1 rounded-pill x-small fw-bold border border-warning border-opacity-10">PENDING</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white bg-opacity-50 border-0 p-4 pt-0 d-flex gap-2 mt-auto">
+                            <button class="btn btn-primary-soft flex-grow-1 rounded-pill fw-bold py-2 btn-sm d-flex align-items-center justify-content-center gap-2" @onclick="() => EditSubject(subject.Id)">
+                                <i class="bi bi-vector-pen"></i> Configure
+                            </button>
+                            <button class="btn btn-outline-light text-muted border border-light bg-light bg-opacity-50 rounded-circle btn-sm d-flex align-items-center justify-content-center h-auto aspect-ratio-1" style="width: 38px;" @onclick="() => DeleteSubject(subject.Id)">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-info { box-shadow: 0 10px 25px rgba(0, 180, 216, 0.3) !important; }
+    
+    .glass-input { transition: all 0.3s ease; }
+    .glass-input:focus {
+        background-color: rgba(255,255,255,0.2) !important;
+        box-shadow: 0 0 15px rgba(255,255,255,0.1) !important;
+    }
+    
+    .loader-ring-info {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #00b4d4;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .subject-premium-card {
+        border-radius: 22px;
+        background: #ffffff;
+        border: 1px solid #f0f2f5;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .subject-premium-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.06) !important;
+        border-color: rgba(0, 180, 216, 0.2);
+    }
+    
+    .btn-icon-sm {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border: none;
+        transition: all 0.2s ease;
+    }
+    .btn-icon-sm:hover { background: #e9ecef; }
+    
+    .transition-hover:hover { background-color: #fbfbfc !important; border-color: #dee2e6 !important; }
+    
+    .btn-primary-soft {
+        background-color: rgba(67, 97, 238, 0.1);
+        color: #4361ee;
+        border: none;
+        transition: all 0.2s ease;
+    }
+    .btn-primary-soft:hover {
+        background-color: #4361ee;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state-orb {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+    }
+    
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .x-small { font-size: 0.65rem; }
+    .aspect-ratio-1 { aspect-ratio: 1/1; }
+
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+@code {
+    private IEnumerable<SubjectDto>? _subjects;
+    private string _searchTerm = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSubjects();
+    }
+
+    private async Task LoadSubjects()
+    {
+        _subjects = await Http.GetFromJsonAsync<IEnumerable<SubjectDto>>("api/Subjects");
+    }
+
+    private IEnumerable<SubjectDto> FilteredSubjects => 
+        _subjects?.Where(s => 
+            string.IsNullOrWhiteSpace(_searchTerm) || 
+            s.Name.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) || 
+            s.Code.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            (s.TeacherName != null && s.TeacherName.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase))
+        ) ?? Enumerable.Empty<SubjectDto>();
+
+    private void AddSubject() => NavigationManager.NavigateTo("/subjects/add");
+    private void EditSubject(Guid id) => NavigationManager.NavigateTo($"/subjects/edit/{id}");
+
+    private async Task DeleteSubject(Guid id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "CRITICAL CURRICULUM ACTION: This will permanently remove the subject definition and all faculty mappings. Proceed?");
+        if (confirmed)
+        {
+            var response = await Http.DeleteAsync($"api/Subjects/{id}");
+            if (response.IsSuccessStatusCode)
+            {
+                await LoadSubjects();
+            }
+        }
+    }
+}

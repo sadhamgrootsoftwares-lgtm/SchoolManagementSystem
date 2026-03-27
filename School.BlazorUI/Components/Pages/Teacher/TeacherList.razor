@@ -1,0 +1,296 @@
+@page "/teachers"
+@using School.BlazorUI.Services
+@using School.Application.DTOs
+@inject ITeacherService TeacherService
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JS
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>Faculty Directory - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Premium Faculty Header -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-success p-2 rounded-3 shadow-success">
+                        <i class="bi bi-person-badge-fill fs-4 text-white"></i>
+                    </div>
+                    <h6 class="text-success fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Faculty Oversight</h6>
+                </div>
+                <h1 class="display-5 fw-bolder mb-2">Faculty <span class="text-success">Directory</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 600px;">
+                    Comprehensive personnel management for academic staff, departmental assignments, and resource allocation.
+                </p>
+            </div>
+            <div class="mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-3">
+                <div class="search-container position-relative">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" @bind-value="_searchTerm" @bind-value:event="oninput" 
+                           class="form-control rounded-pill bg-white bg-opacity-10 border-white border-opacity-10 text-white ps-5 py-2 glass-input shadow-none" 
+                           placeholder="Search faculty..." style="min-width: 250px;" />
+                </div>
+                <button class="btn btn-success rounded-pill px-4 fw-bold shadow-success d-flex align-items-center justify-content-center gap-2 text-white" @onclick="AddTeacher">
+                    <i class="bi bi-person-plus-fill"></i> <span>Recruit Educator</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    @if (_teachers == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="loader-ring-success mb-3"></div>
+            <p class="text-muted fw-medium animate-pulse">Synchronizing faculty database...</p>
+        </div>
+    }
+    else if (!FilteredTeachers.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5 animate-fade-in">
+            <div class="card-body">
+                <div class="empty-state-orb mx-auto mb-4 bg-light text-muted">
+                    <i class="bi bi-person-slash fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">No records found</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    Your search parameter returned zero results from the staff registry. Please verify the name or department criteria.
+                </p>
+                <button class="btn btn-outline-success rounded-pill px-4 fw-bold" @onclick="() => _searchTerm = string.Empty">Reset Filters</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-xl rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 premium-table">
+                    <thead class="bg-light text-muted small text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4 py-3">Educator Identity</th>
+                            <th class="py-3">Communication Hub</th>
+                            <th class="py-3">Department / Expertise</th>
+                            <th class="py-3">Staff Status</th>
+                            <th class="pe-4 py-3 text-end">Control Panel</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var teacher in FilteredTeachers)
+                        {
+                            <tr class="transition-all hover-row border-bottom border-light">
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="avatar-box bg-success-soft text-success shadow-sm">
+                                            @teacher.FirstName[0]@teacher.LastName[0]
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">@teacher.FirstName @teacher.LastName</h6>
+                                            <small class="text-muted d-block" style="font-size: 0.70rem;">Staff ID: @teacher.Id.ToString().Substring(0, 8).ToUpper()</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="icon-orb-xs bg-light text-muted"><i class="bi bi-envelope"></i></div>
+                                        <span class="text-dark small fw-medium">@teacher.Email</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-10 px-3 py-1 fw-bold rounded-pill">
+                                        @(string.IsNullOrEmpty(teacher.Subject) ? "CORE FACULTY" : teacher.Subject.ToUpper())
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-chip active-success">
+                                        <div class="pulse-dot"></div> Active Staff
+                                    </span>
+                                </td>
+                                <td class="pe-4 py-3 text-end">
+                                    <div class="d-flex justify-content-end gap-1">
+                                        <button class="btn btn-action-circle text-primary" @onclick="() => EditTeacher(teacher.Id)" title="Modify Records">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </button>
+                                        <button class="btn btn-action-circle text-danger" @onclick="() => DeleteTeacher(teacher.Id)" title="Remove Personnel">
+                                            <i class="bi bi-person-x"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-light bg-opacity-50 border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="text-muted x-small fw-bold letter-spacing-1">SYNCHRONIZED PERSONNEL: @FilteredTeachers.Count() EDUCATORS</span>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0 gap-1 border-0">
+                        <li class="page-item disabled"><a class="page-link rounded-pill border-0 bg-transparent text-muted"><i class="bi bi-chevron-left"></i></a></li>
+                        <li class="page-item active"><a class="page-link rounded-pill border-0 shadow-sm px-3 bg-success border-success text-white">1</a></li>
+                        <li class="page-item"><a class="page-link rounded-pill border-0 bg-transparent text-muted"><i class="bi bi-chevron-right"></i></a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-success { box-shadow: 0 10px 25px rgba(42, 157, 143, 0.3) !important; }
+    .shadow-xl { box-shadow: 0 15px 35px rgba(0,0,0,0.05) !important; }
+    
+    .glass-input { transition: all 0.3s ease; }
+    .glass-input:focus {
+        background-color: rgba(255,255,255,0.2) !important;
+        box-shadow: 0 0 15px rgba(255,255,255,0.1) !important;
+    }
+    
+    .loader-ring-success {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #2a9d8f;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .avatar-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+    
+    .bg-success-soft { background-color: rgba(42, 157, 143, 0.1); }
+    
+    .icon-orb-xs {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+    
+    .status-chip {
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.70rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .status-chip.active-success { background-color: rgba(42, 157, 143, 0.1); color: #2a9d8f; }
+    
+    .pulse-dot {
+        width: 6px;
+        height: 6px;
+        background-color: currentColor;
+        border-radius: 50%;
+        animation: dot-pulse 2s infinite;
+    }
+    
+    @@keyframes dot-pulse {
+        0% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.5); opacity: 0.5; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    
+    .btn-action-circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: transparent;
+        border: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 1.1rem;
+    }
+    .btn-action-circle:hover {
+        background-color: #f8f9fa;
+        transform: scale(1.15) translateY(-2px);
+    }
+    
+    .premium-table th {
+        font-size: 0.65rem;
+        letter-spacing: 1px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+    
+    .hover-row { transition: background-color 0.2s ease; }
+    .hover-row:hover { background-color: #fbfbfc !important; }
+    
+    .empty-state-orb {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+    }
+    
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .x-small { font-size: 0.65rem; }
+
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+@code {
+    private IEnumerable<TeacherDto>? _teachers;
+    private string _searchTerm = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTeachers();
+    }
+
+    private async Task LoadTeachers()
+    {
+        _teachers = await TeacherService.GetTeachers();
+    }
+
+    private IEnumerable<TeacherDto> FilteredTeachers => 
+        _teachers?.Where(t => 
+            string.IsNullOrWhiteSpace(_searchTerm) || 
+            t.FirstName.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) || 
+            t.LastName.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) || 
+            t.Email.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            t.Subject.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase)
+        ) ?? Enumerable.Empty<TeacherDto>();
+
+    private void AddTeacher() => NavigationManager.NavigateTo("/teachers/add");
+    private void EditTeacher(Guid id) => NavigationManager.NavigateTo($"/teachers/edit/{id}");
+
+    private async Task DeleteTeacher(Guid id)
+    {
+        var confirmed = await JS.InvokeAsync<bool>("confirm", "CRITICAL PERSONNEL ACTION: Are you sure you want to permanently remove this faculty record from the institutional directory?");
+        if (confirmed)
+        {
+            var result = await TeacherService.DeleteTeacher(id);
+            if (result)
+            {
+                await LoadTeachers();
+            }
+        }
+    }
+}

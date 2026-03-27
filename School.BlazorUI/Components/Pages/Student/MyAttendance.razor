@@ -1,0 +1,202 @@
+@page "/my-attendance"
+@using School.BlazorUI.Services
+@using School.Application.DTOs
+@using System.Security.Claims
+@inject IManagementService ManagementService
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize(Roles = "Student")]
+
+<PageTitle>My Attendance - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Header Hero -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-8 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="icon-box-md bg-primary-soft text-primary">
+                        <i class="bi bi-calendar-check-fill fs-3"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bolder text-dark mb-0">Attendance History</h2>
+                        <span class="badge bg-light text-muted border px-2 py-1 text-uppercase">Academic Presence</span>
+                    </div>
+                </div>
+                <p class="text-muted mb-0" style="max-width: 600px;">
+                    Review your daily attendance logs and overall participation percentage. Maintain consistent attendance to ensure academic success and eligibility.
+                </p>
+            </div>
+            <div class="col-md-4 bg-light d-flex align-items-center justify-content-center p-4">
+                <div class="text-center">
+                    <div class="attendance-circle mb-2 mx-auto">
+                        <span class="h2 fw-bolder text-primary mb-0">@CalculateAttendancePercentage()%</span>
+                    </div>
+                    <span class="text-muted small fw-bold text-uppercase">Overall Attendance</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (_attendances == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+            <p class="text-muted fw-medium py-2">Syncing attendance logs...</p>
+        </div>
+    }
+    else if (!_attendances.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5">
+            <div class="card-body">
+                <div class="empty-state-icon bg-light text-muted mx-auto mb-4">
+                    <i class="bi bi-calendar-x display-4"></i>
+                </div>
+                <h4 class="fw-bold text-dark">No records found</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    You don't have any attendance records registered in the current session yet.
+                </p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 attendance-table">
+                            <thead class="bg-light text-muted small text-uppercase fw-bold">
+                                <tr>
+                                    <th class="ps-4 py-3">Academic Date</th>
+                                    <th class="py-3">Session Type</th>
+                                    <th class="pe-4 py-3 text-end">Presence Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var attendance in _attendances.OrderByDescending(a => a.Date))
+                                {
+                                    <tr class="transition-all hover-row">
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="date-badge bg-light text-dark rounded-3 px-3 py-2 border text-center" style="min-width: 70px;">
+                                                    <span class="d-block small fw-bold text-primary opacity-75">@attendance.Date.ToString("MMM")</span>
+                                                    <span class="h5 fw-bolder mb-0">@attendance.Date.Day</span>
+                                                </div>
+                                                <div>
+                                                    <h6 class="mb-0 fw-bold text-dark">@attendance.Date.ToLongDateString()</h6>
+                                                    <small class="text-muted">Standard Morning Session</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-muted border px-2 py-1 small">LECTURE</span>
+                                        </td>
+                                        <td class="pe-4 py-3 text-end">
+                                            @if (attendance.IsPresent)
+                                            {
+                                                <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 border border-success border-opacity-10">
+                                                    <i class="bi bi-check-circle-fill me-1"></i> PRESENT
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 border border-danger border-opacity-10">
+                                                    <i class="bi bi-x-circle-fill me-1"></i> ABSENT
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">Displaying <strong>@_attendances.Count()</strong> logs for the current term</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private IEnumerable<AttendanceDto>? _attendances;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        var studentIdClaim = user.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (studentIdClaim != null && Guid.TryParse(studentIdClaim.Value, out var studentId))
+        {
+            _attendances = await ManagementService.GetStudentAttendance(studentId);
+        }
+    }
+
+    private string CalculateAttendancePercentage()
+    {
+        if (_attendances == null || !_attendances.Any()) return "0";
+        var total = _attendances.Count();
+        var present = _attendances.Count(a => a.IsPresent);
+        return ((double)present / total * 100).ToString("F1");
+    }
+}
+
+<style>
+    .icon-box-md {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bg-primary-soft { background-color: rgba(67, 97, 238, 0.1); }
+
+    .attendance-circle {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        border: 8px solid rgba(67, 97, 238, 0.1);
+        border-top-color: #4361ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: white;
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.1);
+    }
+
+    .date-badge {
+        line-height: 1.2;
+    }
+
+    .attendance-table th {
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        background: #fbfbfc;
+    }
+
+    .hover-row:hover {
+        background-color: #fbfbfc !important;
+    }
+
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>

@@ -1,0 +1,357 @@
+@page "/manage-exams"
+@using School.Domain.Entities
+@inject HttpClient Http
+@inject IJSRuntime JS
+@attribute [Authorize(Roles = "Admin,Teacher")]
+
+<PageTitle>Exam Scheduling - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Premium Exam Header -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-danger p-2 rounded-3 shadow-danger">
+                        <i class="bi bi-journal-text fs-4 text-white"></i>
+                    </div>
+                    <h6 class="text-danger fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Assessment Oversight</h6>
+                </div>
+                <h1 class="display-5 fw-bolder mb-2">Examination <span class="text-danger">Registry</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 650px;">
+                    Schedule institutional assessments, manage examination timelines, and synchronize assessment dates across active academic modules.
+                </p>
+            </div>
+            <div class="mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-3">
+                <button class="btn btn-danger rounded-pill px-4 fw-bold shadow-danger d-flex align-items-center justify-content-center gap-2 py-2" @onclick="() => _showAddModal = true">
+                    <i class="bi bi-calendar-plus-fill"></i> <span>Schedule Assessment</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    @if (_exams == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="loader-ring-danger mb-3"></div>
+            <p class="text-muted fw-bold animate-pulse">RETRIVING ASSESSMENT TIMELINES...</p>
+        </div>
+    }
+    else if (!_exams.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5 animate-fade-in">
+            <div class="card-body">
+                <div class="empty-state-orb mx-auto mb-4 bg-light text-muted">
+                    <i class="bi bi-journals fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">No Assessments Scheduled</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    The institutional registry is currently clear of examination events. Begin by provisioning a new assessment schedule.
+                </p>
+                <button class="btn btn-danger px-4 fw-bold rounded-pill shadow-danger" @onclick="() => _showAddModal = true">Initialize First Exam</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var exam in _exams.OrderBy(e => e.Date))
+            {
+                <div class="col-xl-3 col-lg-4 col-md-6">
+                    <div class="card exam-premium-card border-0 shadow-sm rounded-4 h-100 overflow-hidden transition-all v-hover border-top border-danger border-5">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="status-chip @(exam.Date > DateTime.Now ? "upcoming" : "completed")">
+                                    <div class="pulse-dot"></div> @(exam.Date > DateTime.Now ? "UPCOMING" : "COMPLETED")
+                                </span>
+                                <button class="btn btn-icon-sm rounded-circle text-muted shadow-none"><i class="bi bi-three-dots-vertical"></i></button>
+                            </div>
+                            
+                            <h5 class="fw-bolder text-dark mb-1">@exam.Name</h5>
+                            <div class="d-flex align-items-center gap-2 text-muted x-small fw-bold letter-spacing-1 mb-4">
+                                <i class="bi bi-tag-fill text-danger"></i>
+                                <span>REF: @exam.SubjectId.ToString().Substring(0, 8).ToUpper()</span>
+                            </div>
+
+                            <div class="bg-light rounded-4 p-3 mb-4 d-flex align-items-center gap-3 border border-light mt-auto">
+                                <div class="exam-date-box bg-white shadow-xs rounded-3 text-center d-flex flex-column justify-content-center">
+                                    <span class="x-small fw-bold text-danger text-uppercase" style="line-height: 1;">@exam.Date.ToString("MMM")</span>
+                                    <span class="h5 mb-0 fw-bolder text-dark">@exam.Date.Day</span>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <span class="d-block text-dark fw-bold small">@exam.Date.ToString("D")</span>
+                                    <span class="text-muted x-small fw-bold"><i class="bi bi-clock-fill me-1"></i>@exam.Date.ToString("t") SYNC</span>
+                                </div>
+                            </div>
+                            
+                            <a href="/enter-marks" class="btn btn-danger-soft w-100 rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-2 mt-auto">
+                                <i class="bi bi-pencil-square"></i> Record Marks
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@if (_showAddModal)
+{
+    <div class="modal-backdrop-premium animate-fade-in"></div>
+    <div class="modal-custom-premium animate-slide-up">
+        <div class="modal-content-premium border-0 shadow-2xl rounded-5 overflow-hidden">
+            <div class="modal-sidebar-premium bg-dark text-white p-5 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                <div class="position-relative z-index-2">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="bg-danger p-2 rounded-3 shadow-danger">
+                            <i class="bi bi-calendar-event fs-4"></i>
+                        </div>
+                        <h6 class="text-danger fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Scheduling</h6>
+                    </div>
+                    <h2 class="display-6 fw-bolder mb-3">Provision <span class="text-danger">Exam</span></h2>
+                    <p class="opacity-75 small line-height-lg">
+                        Initialize a new assessment event. Select a target subject and define the temporal parameters for the Registry.
+                    </p>
+                </div>
+
+            </div>
+            <div class="modal-body-premium p-5 bg-white">
+                <button type="button" class="btn-close-premium position-absolute top-0 end-0 m-4" @onclick="() => _showAddModal = false"></button>
+                <EditForm Model="_newExam" OnValidSubmit="HandleAddExam">
+                    <div class="mb-4">
+                        <label class="form-label-premium">Assessment Title</label>
+                        <div class="input-group-premium-danger">
+                            <i class="bi bi-fonts"></i>
+                            <InputText @bind-Value="_newExam.Name" class="form-control-premium" placeholder="e.g. Theoretical Physics Mid-Term" />
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label-premium">Curriculum Mapping</label>
+                        <div class="input-group-premium-danger">
+                            <i class="bi bi-book"></i>
+                            <select class="form-control-premium" @bind="_newExam.SubjectId">
+                                <option value="">-- SELECT TARGET SUBJECT --</option>
+                                @if (_subjects != null)
+                                {
+                                    @foreach (var sub in _subjects)
+                                    {
+                                        <option value="@sub.Id">@sub.Name (@sub.Code)</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label-premium">Event Chronology (Date & Time)</label>
+                        <div class="input-group-premium-danger">
+                            <i class="bi bi-calendar3"></i>
+                            <input type="datetime-local" class="form-control-premium" @bind="_newExam.Date" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-5">
+                        <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold flex-grow-1 py-2" @onclick="() => _showAddModal = false">ABORT</button>
+                        <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold flex-grow-1 py-2 shadow-danger text-white">COMMIT TO REGISTRY</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-danger { box-shadow: 0 10px 25px rgba(239, 35, 60, 0.3) !important; }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important; }
+    
+    .loader-ring-danger {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #ef233c;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .exam-premium-card {
+        border-radius: 24px;
+        background: #ffffff;
+        border: 1px solid #f0f2f5;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .exam-premium-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.06) !important;
+        border-color: rgba(239, 35, 60, 0.2);
+    }
+    
+    .status-chip {
+        padding: 0.35rem 0.85rem;
+        border-radius: 50px;
+        font-size: 0.65rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .status-chip.upcoming { background-color: rgba(239, 35, 60, 0.1); color: #ef233c; }
+    .status-chip.completed { background-color: rgba(42, 157, 143, 0.1); color: #2a9d8f; }
+    
+    .pulse-dot {
+        width: 6px;
+        height: 6px;
+        background-color: currentColor;
+        border-radius: 50%;
+        animation: dot-pulse 2s infinite;
+    }
+    
+    .exam-date-box {
+        width: 50px;
+        height: 50px;
+        padding: 5px;
+    }
+    
+    .btn-danger-soft {
+        background-color: rgba(239, 35, 60, 0.1);
+        color: #ef233c;
+        border: none;
+        transition: all 0.2s ease;
+    }
+    .btn-danger-soft:hover { background-color: #ef233c; color: white; }
+    
+    .btn-icon-sm {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border: none;
+    }
+
+    /* Premium Modal Extensions */
+    .modal-backdrop-premium {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(8px);
+        z-index: 1040;
+    }
+    
+    .modal-custom-premium {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1050;
+        width: 100%;
+        max-width: 900px;
+        padding: 20px;
+    }
+    
+    .modal-content-premium { display: flex; flex-direction: row; min-height: 500px; }
+    .modal-sidebar-premium { width: 35%; }
+    .modal-body-premium { width: 65%; position: relative; }
+    
+    .btn-close-premium {
+        background: #f8f9fa;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+    .btn-close-premium::before { content: "×"; font-size: 1.5rem; color: #6c757d; }
+    
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(0,0,0,0.4);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .input-group-premium-danger {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    .input-group-premium-danger i { position: absolute; left: 1.25rem; color: #ef233c; font-size: 1.1rem; z-index: 5; }
+    
+    .form-control-premium {
+        width: 100%;
+        padding: 0.85rem 1rem 0.85rem 3.25rem;
+        background-color: #f8f9fa;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    .form-control-premium:focus {
+        background-color: white;
+        border-color: rgba(239, 35, 60, 0.2);
+        box-shadow: 0 5px 15px rgba(239, 35, 60, 0.08);
+        outline: none;
+    }
+    
+    .x-small { font-size: 0.65rem; }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .shadow-xs { box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+
+    @@keyframes dot-pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @@keyframes slideUp { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+</style>
+
+@code {
+    private IEnumerable<Exam>? _exams;
+    private IEnumerable<Subject>? _subjects;
+    private bool _showAddModal = false;
+    private Exam _newExam = new Exam { Date = DateTime.Today.AddDays(7) };
+
+    protected override async Task OnInitializedAsync()
+    {
+        _subjects = await Http.GetFromJsonAsync<IEnumerable<Subject>>("api/Subjects");
+        await LoadExams();
+    }
+
+    private async Task LoadExams()
+    {
+        _exams = await Http.GetFromJsonAsync<IEnumerable<Exam>>("api/Exams");
+    }
+
+    private async Task HandleAddExam()
+    {
+        if (_newExam.SubjectId == Guid.Empty) return;
+
+        var response = await Http.PostAsJsonAsync("api/Exams", _newExam);
+        if (response.IsSuccessStatusCode)
+        {
+            _showAddModal = false;
+            _newExam = new Exam { Date = DateTime.Today.AddDays(7) };
+            await LoadExams();
+        }
+    }
+}

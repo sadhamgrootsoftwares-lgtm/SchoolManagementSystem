@@ -1,0 +1,449 @@
+@page "/classes"
+@using School.Domain.Entities
+@inject HttpClient Http
+@inject IJSRuntime JS
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>System Infrastructure - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Premium Infrastructure Header -->
+    <div class="card border-0 shadow-lg rounded-5 mb-5 bg-dark text-white overflow-hidden position-relative">
+        <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-md-center justify-content-between position-relative z-index-2">
+            <div>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="bg-primary p-2 rounded-3 shadow-primary">
+                        <i class="bi bi-diagram-3-fill fs-4 text-white"></i>
+                    </div>
+                    <h6 class="text-primary fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Institutional Architecture</h6>
+                </div>
+                <h1 class="display-5 fw-bolder mb-2">School <span class="text-primary">Infrastructure</span></h1>
+                <p class="lead opacity-75 mb-0" style="max-width: 650px;">
+                    Configure the hierarchical structure of academic levels and operational sections. This foundation governs enrollment logic and scheduling matrices.
+                </p>
+            </div>
+            <div class="mt-4 mt-md-0 d-flex flex-column flex-sm-row gap-3">
+                <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-primary d-flex align-items-center justify-content-center gap-2 py-2" @onclick="() => _showClassModal = true">
+                    <i class="bi bi-plus-circle-fill"></i> <span>Define New Class</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    @if (_classes == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="loader-ring mb-3"></div>
+            <p class="text-muted fw-bold animate-pulse">MAPPING SYSTEM ARCHITECTURE...</p>
+        </div>
+    }
+    else if (!_classes.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5 animate-fade-in">
+            <div class="card-body">
+                <div class="empty-state-orb mx-auto mb-4 bg-light text-muted">
+                    <i class="bi bi-hdd-network fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Architecture is uninitialized</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    No academic tiers have been defined. Initialize the system hierarchy by provisioning your first class and section mappings.
+                </p>
+                <button class="btn btn-primary px-4 fw-bold rounded-pill shadow-primary" @onclick="() => _showClassModal = true">Initialize Base Class</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var cls in _classes)
+            {
+                <div class="col-xl-4 col-md-6">
+                    <div class="card infra-card border-0 shadow-sm rounded-4 h-100 overflow-hidden transition-all v-hover">
+                        <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="class-orb shadow-primary">
+                                    @cls.Name[0]
+                                </div>
+                                <div>
+                                    <h5 class="mb-0 fw-bolder text-dark">@cls.Name</h5>
+                                    <div class="badge bg-light text-muted border px-2 py-1 x-small fw-bold letter-spacing-1">CLASS NODE</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-icon-sm rounded-circle text-muted" title="Node Configuration">
+                                <i class="bi bi-gear-fill"></i>
+                            </button>
+                        </div>
+                        <div class="card-body px-4 pt-3 pb-4 d-flex flex-column">
+                            <p class="text-muted small mb-4 line-height-md">@(string.IsNullOrWhiteSpace(cls.Description) ? "Primary organizational node for student aggregation and curriculum delivery." : cls.Description)</p>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h6 class="text-uppercase text-primary small fw-bold mb-0" style="letter-spacing: 1px;">Section Cluster</h6>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 rounded-pill px-2 py-1 x-small fw-bold">
+                                    @(_sectionsByClass.ContainsKey(cls.Id) ? _sectionsByClass[cls.Id].Count : 0) UNITS
+                                </span>
+                            </div>
+
+                            <div class="cluster-container rounded-4 p-3 bg-light border border-light flex-grow-1">
+                                @if (_sectionsByClass.ContainsKey(cls.Id) && _sectionsByClass[cls.Id].Any())
+                                {
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var sec in _sectionsByClass[cls.Id])
+                                        {
+                                            <div class="node-pill shadow-xsmall">
+                                                <i class="bi bi-cpu me-1 text-primary opacity-50"></i>
+                                                <span>@sec.Name</span>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-center py-3 opacity-50">
+                                        <i class="bi bi-diagram-2 d-block fs-3 mb-2 text-primary"></i>
+                                        <small class="text-muted fw-bold">NO SECONDRY NODES</small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-0 px-4 pb-4 pt-0 d-flex gap-2">
+                            <button class="btn btn-primary-soft flex-grow-1 rounded-pill fw-bold py-2 btn-sm d-flex align-items-center justify-content-center gap-2" @onclick="() => OpenSectionModal(cls.Id)">
+                                <i class="bi bi-plus-circle"></i> Attach Section
+                            </button>
+                            <button class="btn btn-outline-light text-muted border border-light bg-light bg-opacity-50 rounded-circle btn-sm d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;" title="Purge Node">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Add Class Modal -->
+@if (_showClassModal)
+{
+    <div class="modal-backdrop-premium animate-fade-in"></div>
+    <div class="modal-custom-premium animate-slide-up">
+        <div class="modal-content-premium border-0 shadow-2xl rounded-5 overflow-hidden">
+            <div class="modal-sidebar-premium bg-dark text-white p-5 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                <div class="position-relative z-index-2">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="bg-primary p-2 rounded-3 shadow-primary">
+                            <i class="bi bi-building-add fs-4"></i>
+                        </div>
+                        <h6 class="text-primary fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Provisioning</h6>
+                    </div>
+                    <h2 class="display-6 fw-bolder mb-3">New <span class="text-primary">Class</span></h2>
+                    <p class="opacity-75 small line-height-lg">
+                        Define a new top-level academic category. This node will serve as the parent for multiple sections.
+                    </p>
+                </div>
+
+            </div>
+            <div class="modal-body-premium p-5 bg-white">
+                <button type="button" class="btn-close-premium position-absolute top-0 end-0 m-4" @onclick="() => _showClassModal = false"></button>
+                <EditForm Model="_newClass" OnValidSubmit="HandleAddClass">
+                    <div class="mb-4">
+                        <label class="form-label-premium">Class Designation</label>
+                        <div class="input-group-premium">
+                            <i class="bi bi-tag"></i>
+                            <InputText @bind-Value="_newClass.Name" class="form-control-premium" placeholder="e.g. Grade 10" />
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label-premium">Administrative Metadata</label>
+                        <div class="input-group-premium align-items-start">
+                            <i class="bi bi-text-paragraph mt-3"></i>
+                            <InputTextArea @bind-Value="_newClass.Description" class="form-control-premium" style="height: 120px; padding-top: 1rem;" placeholder="Objectives, location context, or special designations..." />
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 mt-5">
+                        <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold flex-grow-1 py-2" @onclick="() => _showClassModal = false">ABORT</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold flex-grow-1 py-2 shadow-primary text-white">COMMIT NODE</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Add Section Modal -->
+@if (_showSectionModal)
+{
+    <div class="modal-backdrop-premium animate-fade-in"></div>
+    <div class="modal-custom-premium animate-slide-up">
+        <div class="modal-content-premium border-0 shadow-2xl rounded-5 overflow-hidden">
+            <div class="modal-sidebar-premium bg-dark text-white p-5 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                <div class="position-relative z-index-2">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="bg-success p-2 rounded-3 shadow-success">
+                            <i class="bi bi-node-plus fs-4"></i>
+                        </div>
+                        <h6 class="text-success fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Allocation</h6>
+                    </div>
+                    <h2 class="display-6 fw-bolder mb-3">New <span class="text-success">Section</span></h2>
+                    <p class="opacity-75 small line-height-lg">
+                        Create a secondary allocation node for the selected class. Essential for granular student distribution.
+                    </p>
+                </div>
+
+            </div>
+            <div class="modal-body-premium p-5 bg-white">
+                <button type="button" class="btn-close-premium position-absolute top-0 end-0 m-4" @onclick="() => _showSectionModal = false"></button>
+                <EditForm Model="_newSection" OnValidSubmit="HandleAddSection">
+                    <div class="mb-4">
+                        <label class="form-label-premium">Section Identifier</label>
+                        <div class="input-group-premium-success">
+                            <i class="bi bi-alphabet-uppercase"></i>
+                            <InputText @bind-Value="_newSection.Name" class="form-control-premium" placeholder="e.g. Section Alpha or Unit A" />
+                        </div>
+                    </div>
+                    <div class="alert alert-success border-0 rounded-4 bg-success bg-opacity-10 d-flex gap-3 p-3 mt-4">
+                        <i class="bi bi-info-circle-fill fs-4 text-success"></i>
+                        <div class="small text-dark opacity-75">
+                            <strong>Parent Context:</strong> This section will be child of <strong>@(_classes?.FirstOrDefault(c => c.Id == _targetClassId)?.Name)</strong> node in the system architecture.
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 mt-5">
+                        <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold flex-grow-1 py-2" @onclick="() => _showSectionModal = false">ABORT</button>
+                        <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold flex-grow-1 py-2 shadow-success text-white">COMMIT UNIT</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-primary { box-shadow: 0 10px 25px rgba(67, 97, 238, 0.3) !important; }
+    .shadow-success { box-shadow: 0 10px 25px rgba(42, 157, 143, 0.3) !important; }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important; }
+    
+    .loader-ring {
+        width: 48px;
+        height: 48px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #4361ee;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .infra-card {
+        border-radius: 24px;
+        border: 1px solid #f0f2f5;
+        background: #ffffff;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .infra-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.06) !important;
+        border-color: rgba(67, 97, 238, 0.2);
+    }
+    
+    .class-orb {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #4361ee 0%, #3f37c9 100%);
+        color: white;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.25rem;
+    }
+    
+    .node-pill {
+        background: #ffffff;
+        border: 1px solid #e9ecef;
+        padding: 6px 14px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #495057;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+    }
+    .node-pill:hover {
+        border-color: #4361ee;
+        color: #4361ee;
+        transform: scale(1.05);
+    }
+    
+    .btn-primary-soft {
+        background-color: rgba(67, 97, 238, 0.1);
+        color: #4361ee;
+        border: none;
+        transition: all 0.2s ease;
+    }
+    .btn-primary-soft:hover {
+        background-color: #4361ee;
+        color: white;
+    }
+
+    /* Premium Modal Styles */
+    .modal-backdrop-premium {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(8px);
+        z-index: 1040;
+    }
+    
+    .modal-custom-premium {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1050;
+        width: 100%;
+        max-width: 900px;
+        padding: 20px;
+    }
+    
+    .modal-content-premium {
+        display: flex;
+        flex-direction: row;
+        min-height: 500px;
+    }
+    
+    .modal-sidebar-premium { width: 35%; }
+    .modal-body-premium { width: 65%; position: relative; }
+    
+    @@media (max-width: 991px) {
+        .modal-content-premium { flex-direction: column; }
+        .modal-sidebar-premium, .modal-body-premium { width: 100%; }
+        .modal-sidebar-premium { min-height: 200px; }
+    }
+    
+    .btn-close-premium {
+        background: #f8f9fa;
+        border: none;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+    .btn-close-premium::before { content: "×"; font-size: 1.5rem; color: #6c757d; }
+    .btn-close-premium:hover { background: #dee2e6; transform: rotate(90deg); }
+    
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(0,0,0,0.4);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .input-group-premium, .input-group-premium-success {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    
+    .input-group-premium i { position: absolute; left: 1.25rem; color: #4361ee; font-size: 1.1rem; z-index: 5; }
+    .input-group-premium-success i { position: absolute; left: 1.25rem; color: #2a9d8f; font-size: 1.1rem; z-index: 5; }
+    
+    .form-control-premium {
+        width: 100%;
+        padding: 0.85rem 1rem 0.85rem 3.25rem;
+        background-color: #f8f9fa;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    .form-control-premium:focus {
+        background-color: white;
+        border-color: rgba(67, 97, 238, 0.2);
+        box-shadow: 0 5px 15px rgba(67, 97, 238, 0.08);
+        outline: none;
+    }
+    
+    .x-small { font-size: 0.65rem; }
+    .letter-spacing-1 { letter-spacing: 1px; }
+    .line-height-md { line-height: 1.6; }
+    .shadow-xsmall { box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @@keyframes slideUp { from { opacity: 0; transform: translate(-50%, -40%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+</style>
+
+@code {
+    private IEnumerable<Class>? _classes;
+    private Dictionary<Guid, List<Section>> _sectionsByClass = new();
+    
+    private bool _showClassModal = false;
+    private bool _showSectionModal = false;
+    
+    private Class _newClass = new();
+    private Section _newSection = new();
+    private Guid _targetClassId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        _classes = await Http.GetFromJsonAsync<IEnumerable<Class>>("api/Classes");
+        if (_classes != null)
+        {
+            foreach (var cls in _classes)
+            {
+                var sections = await Http.GetFromJsonAsync<List<Section>>($"api/Classes/{cls.Id}/Sections");
+                _sectionsByClass[cls.Id] = sections ?? new List<Section>();
+            }
+        }
+    }
+
+    private async Task HandleAddClass()
+    {
+        var response = await Http.PostAsJsonAsync("api/Classes", _newClass);
+        if (response.IsSuccessStatusCode)
+        {
+            _showClassModal = false;
+            _newClass = new();
+            await LoadData();
+        }
+    }
+
+    private void OpenSectionModal(Guid classId)
+    {
+        _targetClassId = classId;
+        _newSection = new Section { ClassId = classId };
+        _showSectionModal = true;
+    }
+
+    private async Task HandleAddSection()
+    {
+        var response = await Http.PostAsJsonAsync("api/Classes/Sections", _newSection);
+        if (response.IsSuccessStatusCode)
+        {
+            _showSectionModal = false;
+            await LoadData();
+        }
+    }
+}

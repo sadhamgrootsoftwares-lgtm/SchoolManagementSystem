@@ -1,0 +1,262 @@
+@page "/teachers/add"
+@page "/teachers/edit/{Id:guid}"
+@using School.BlazorUI.Services
+@using School.Application.DTOs
+@inject ITeacherService TeacherService
+@inject NavigationManager NavigationManager
+@attribute [Authorize(Roles = "Admin")]
+
+<PageTitle>@Title Educator Profile - EduManage</PageTitle>
+
+<div class="container-fluid py-5 animate-fade-in">
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-xxl-8">
+            <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-white">
+                <div class="row g-0">
+                    <!-- Faculty Context Sidebar -->
+                    <div class="col-lg-4 bg-dark text-white p-5 d-flex flex-column justify-content-between position-relative overflow-hidden">
+                        <div class="position-relative z-index-2">
+                            <div class="d-flex align-items-center gap-3 mb-4">
+                                <div class="bg-success p-2 rounded-3 shadow-success">
+                                    <i class="bi @(Id == null ? "bi-person-plus" : "bi-person-badge") fs-4"></i>
+                                </div>
+                                <h6 class="text-success fw-bold text-uppercase mb-0 mt-1" style="letter-spacing: 2px;">Faculty Intake</h6>
+                            </div>
+                            <h2 class="display-6 fw-bolder mb-3">Educator <span class="text-success">Profile</span></h2>
+                            <p class="opacity-75 small line-height-lg">
+                                @(Id == null 
+                                    ? "Onboard a new faculty member. Precise data entry ensures proper curriculum mapping and departmental resource allocation." 
+                                    : "Modify faculty parameters. Changes will synchronize across all assigned subjects and administrative schedules.")
+                            </p>
+                            
+                            <div class="mt-5 pt-4 border-top border-white border-opacity-10">
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="icon-orb-sm bg-white bg-opacity-10"><i class="bi bi-shield-check text-success"></i></div>
+                                    <span class="small fw-bold opacity-75">Secure Personnel Data</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="icon-orb-sm bg-white bg-opacity-10"><i class="bi bi-cpu text-success"></i></div>
+                                    <span class="small fw-bold opacity-75">Automated Credentials</span>
+                                </div>
+                            </div>
+                        </div>
+                        <i class="bi bi-mortarboard position-absolute opacity-05" style="font-size: 15rem; bottom: -30px; left: -20px; z-index: 1;"></i>
+                    </div>
+
+                    <!-- Faculty Form Area -->
+                    <div class="col-lg-8 p-4 p-md-5">
+                        @if (Id != null && _teacher == null)
+                        {
+                            <div class="d-flex flex-column align-items-center justify-content-center py-5">
+                                <div class="loader-ring-sm-success mb-3"></div>
+                                <p class="text-muted small fw-bold animate-pulse">RETRIVING FACULTY FILE...</p>
+                            </div>
+                        }
+                        else 
+                        {
+                            <EditForm Model="_teacher" OnValidSubmit="HandleSubmit">
+                                <DataAnnotationsValidator />
+                                
+                                <div class="row g-4">
+                                    <div class="col-12 mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="h6 fw-bolder text-dark mb-0">Professional Identity</span>
+                                            <div class="badge bg-light text-muted border px-2 py-1 x-small fw-bold">CRITICAL</div>
+                                        </div>
+                                        <p class="text-muted small mb-0">Legal name and communication credentials for official use.</p>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label-premium">Given Name (First)</label>
+                                        <div class="input-group-premium-success">
+                                            <i class="bi bi-person"></i>
+                                            <InputText class="form-control-premium" @bind-Value="_teacher.FirstName" placeholder="Robert" />
+                                        </div>
+                                        <ValidationMessage For="@(() => _teacher.FirstName)" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label class="form-label-premium">Family Name (Last)</label>
+                                        <div class="input-group-premium-success">
+                                            <i class="bi bi-person-fill"></i>
+                                            <InputText class="form-control-premium" @bind-Value="_teacher.LastName" placeholder="Oppenheimer" />
+                                        </div>
+                                        <ValidationMessage For="@(() => _teacher.LastName)" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label-premium">Institutional Email</label>
+                                        <div class="input-group-premium-success">
+                                            <i class="bi bi-envelope-at"></i>
+                                            <InputText class="form-control-premium" @bind-Value="_teacher.Email" placeholder="robert.o@edumanage.com" />
+                                        </div>
+                                        <ValidationMessage For="@(() => _teacher.Email)" class="text-danger x-small mt-1 fw-bold" />
+                                    </div>
+
+                                    <div class="col-12 mt-4 mb-2">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="h6 fw-bolder text-dark mb-0">Academic Assignment</span>
+                                        </div>
+                                        <p class="text-muted small mb-0">Designate the primary area of expertise and departmental sync.</p>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label-premium">Subject Specialization</label>
+                                        <div class="input-group-premium-success">
+                                            <i class="bi bi-journal-bookmark"></i>
+                                            <InputText class="form-control-premium" @bind-Value="_teacher.Subject" placeholder="Theoretical Physics" />
+                                        </div>
+                                        <p class="small text-muted mt-2 mb-0"><i class="bi bi-stars me-1 text-success"></i> This subject will be used for automated scheduling and class mapping.</p>
+                                    </div>
+
+                                    <!-- Action Hooks -->
+                                    <div class="col-12 d-flex flex-column flex-md-row gap-3 mt-4 pt-4 border-top border-light">
+                                        <button type="button" class="btn btn-outline-dark rounded-pill px-4 fw-bold py-2 order-2 order-md-1" @onclick="Cancel">
+                                            <i class="bi bi-arrow-left me-2"></i> RETURN TO DIRECTORY
+                                        </button>
+                                        <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold py-2 order-1 order-md-2 flex-grow-1 shadow-success text-white" disabled="@_isSubmitting">
+                                            @if (_isSubmitting)
+                                            {
+                                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                                <span class="letter-spacing-1">SYNCHRONIZING...</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-cloud-arrow-up-fill me-2"></i>
+                                                <span class="letter-spacing-1">@(Id == null ? "ENROLL FACULTY" : "UPDATE PERSONNEL FILE")</span>
+                                            }
+                                        </button>
+                                    </div>
+                                </div>
+                            </EditForm>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2.25rem !important; }
+    .z-index-2 { z-index: 2; }
+    .opacity-05 { opacity: 0.05; }
+    .shadow-success { box-shadow: 0 10px 25px rgba(42, 157, 143, 0.3) !important; }
+    
+    .icon-orb-sm {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: rgba(0,0,0,0.4);
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+    
+    .input-group-premium-success {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+    
+    .input-group-premium-success i {
+        position: absolute;
+        left: 1.25rem;
+        color: #2a9d8f;
+        font-size: 1.1rem;
+        z-index: 5;
+    }
+    
+    .form-control-premium {
+        width: 100%;
+        padding: 0.85rem 1rem 0.85rem 3.25rem;
+        background-color: #fbfbfc;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        color: #212529;
+    }
+    
+    .form-control-premium:focus {
+        background-color: white;
+        border-color: rgba(42, 157, 143, 0.2);
+        box-shadow: 0 5px 15px rgba(42, 157, 143, 0.08);
+        outline: none;
+    }
+    
+    .loader-ring-sm-success {
+        width: 32px;
+        height: 32px;
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #2a9d8f;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    
+    .x-small { font-size: 0.65rem; }
+    .letter-spacing-1 { letter-spacing: 1.5px; }
+    .line-height-lg { line-height: 1.7; }
+
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    
+    .animate-fade-in { animation: fadeIn 0.8s ease-out forwards; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+@code {
+    [Parameter]
+    public Guid? Id { get; set; }
+
+    private TeacherDto _teacher = new();
+    private bool _isSubmitting = false;
+
+    private string Title => Id == null ? "Add" : "Edit";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Id != null)
+        {
+            _teacher = await TeacherService.GetTeacher(Id.Value) ?? new();
+        }
+    }
+
+    private async Task HandleSubmit()
+    {
+        _isSubmitting = true;
+        try 
+        {
+            bool success;
+            if (Id == null)
+            {
+                success = await TeacherService.AddTeacher(_teacher);
+            }
+            else
+            {
+                success = await TeacherService.UpdateTeacher(_teacher);
+            }
+
+            if (success)
+            {
+                NavigationManager.NavigateTo("/teachers");
+            }
+        }
+        finally 
+        {
+            _isSubmitting = false;
+        }
+    }
+
+    private void Cancel() => NavigationManager.NavigateTo("/teachers");
+}

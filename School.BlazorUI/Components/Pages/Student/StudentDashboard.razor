@@ -1,0 +1,311 @@
+@page "/student-dashboard"
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Student")]
+
+<PageTitle>Student Workspace - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Profile & Header -->
+    <div class="row mb-5 align-items-center">
+        <div class="col-auto">
+            <div class="profile-avatar border border-4 border-white shadow">
+                <i class="bi bi-person-circle text-primary"></i>
+            </div>
+        </div>
+        <div class="col">
+            <h6 class="text-primary fw-bold text-uppercase mb-1" style="letter-spacing: 1px;">Academic Session 2026-27</h6>
+            <h2 class="display-6 fw-bolder text-dark mb-0">Hello, Student!</h2>
+            <p class="text-muted mb-0">Grade 10 • Section A • Enrollment #SMS-2024-001</p>
+        </div>
+        <div class="col-auto d-none d-sm-block">
+            <div class="card border-0 shadow-sm px-4 py-3 bg-white rounded-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-center">
+                        <span class="d-block text-muted small fw-medium">RANK</span>
+                        <span class="h4 fw-bold mb-0 text-primary">12<small class="fs-6">th</small></span>
+                    </div>
+                    <div class="vr opacity-10"></div>
+                    <div class="text-center">
+                        <span class="d-block text-muted small fw-medium">CREDITS</span>
+                        <span class="h4 fw-bold mb-0 text-success">42</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Attendance High-level -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 overflow-hidden position-relative rounded-4 card-hover">
+                <div class="position-relative z-1">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div class="icon-box bg-info-soft text-info">
+                            <i class="bi bi-calendar-check fs-4"></i>
+                        </div>
+                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1">On Track</span>
+                    </div>
+                    <h3 class="fw-bold mb-1">94.2%</h3>
+                    <p class="text-muted small mb-4">Current Average Attendance</p>
+                    
+                    <div class="progress rounded-pill mb-3" style="height: 8px; background-color: #f0f2f5;">
+                        <div class="progress-bar bg-info rounded-pill" style="width: 94%"></div>
+                    </div>
+                    
+                    <a href="/my-attendance" class="text-decoration-none small fw-bold d-flex align-items-center">
+                        Check Log <i class="bi bi-chevron-right ms-2 mt-1" style="font-size: 0.7rem;"></i>
+                    </a>
+                </div>
+                <div class="bg-shape circle-shape bg-info opacity-5"></div>
+            </div>
+        </div>
+
+        <!-- Latest Result -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 overflow-hidden position-relative rounded-4 card-hover">
+                <div class="position-relative z-1">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div class="icon-box bg-success-soft text-success">
+                            <i class="bi bi-award fs-4"></i>
+                        </div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1">Mid-term</span>
+                    </div>
+                    <h3 class="fw-bold mb-1">A+ <small class="text-muted fs-6 fw-normal">/ 4.0 GPA</small></h3>
+                    <p class="text-muted small mb-4">Mathematics & Analysis</p>
+                    
+                    <div class="d-flex gap-2 mb-3">
+                        <span class="badge bg-light text-dark border px-2">Top 5%</span>
+                        <span class="badge bg-light text-dark border px-2">Distinction</span>
+                    </div>
+
+                    <a href="/my-marks" class="text-decoration-none small fw-bold d-flex align-items-center">
+                        View Report Card <i class="bi bi-chevron-right ms-2 mt-1" style="font-size: 0.7rem;"></i>
+                    </a>
+                </div>
+                <div class="bg-shape square-shape bg-success opacity-5"></div>
+            </div>
+        </div>
+
+        <!-- Fees Outstanding -->
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 overflow-hidden position-relative rounded-4 border-start border-warning border-4 card-hover focus-border">
+                <div class="position-relative z-1">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div class="icon-box bg-warning-soft text-warning">
+                            <i class="bi bi-wallet2 fs-4"></i>
+                        </div>
+                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1">Pending</span>
+                    </div>
+                    <h3 class="fw-bold mb-1">$150.00</h3>
+                    <p class="text-muted small mb-4">Tuition Fee - October 2026</p>
+                    
+                    <button class="btn btn-warning w-100 rounded-pill fw-bold py-2 mb-1 shadow-sm mt-2">
+                        <i class="bi bi-credit-card-2-back me-2"></i> Pay Now
+                    </button>
+                    
+                    <a href="/my-fees" class="d-block text-center mt-3 text-decoration-none small text-muted">View Billing History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academics Detail -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm overflow-hidden rounded-4">
+                <div class="card-header bg-white border-0 py-4 px-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="fw-bold mb-0">Upcoming Examination Registry</h5>
+                        <button class="btn btn-light btn-sm rounded-circle"><i class="bi bi-printer"></i></button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 custom-table">
+                            <thead class="bg-light text-muted small text-uppercase fw-bold">
+                                <tr>
+                                    <th class="ps-4">Subject</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Venue</th>
+                                    <th class="pe-4 text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-light border-bottom">
+                                    <td class="ps-4 py-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="subject-icon bg-primary bg-opacity-10 text-primary">
+                                                <i class="bi bi-book"></i>
+                                            </div>
+                                            <span class="fw-bold">English Literature</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted">Oct 25, 2026</td>
+                                    <td class="text-muted">10:00 AM</td>
+                                    <td><span class="badge bg-light text-dark border">Main Hall</span></td>
+                                    <td class="pe-4 text-center"><span class="badge bg-info bg-opacity-10 text-info">Upcoming</span></td>
+                                </tr>
+                                <tr class="border-light border-bottom">
+                                    <td class="ps-4 py-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="subject-icon bg-danger bg-opacity-10 text-danger">
+                                                <i class="bi bi-cpu"></i>
+                                            </div>
+                                            <span class="fw-bold">Physics Lab Practical</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted">Oct 28, 2026</td>
+                                    <td class="text-muted">02:00 PM</td>
+                                    <td><span class="badge bg-light text-dark border">Lab 4C</span></td>
+                                    <td class="pe-4 text-center"><span class="badge bg-info bg-opacity-10 text-info">Upcoming</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="ps-4 py-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="subject-icon bg-success bg-opacity-10 text-success">
+                                                <i class="bi bi-calculator"></i>
+                                            </div>
+                                            <span class="fw-bold">Mathematics</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-muted">Nov 02, 2026</td>
+                                    <td class="text-muted">09:00 AM</td>
+                                    <td><span class="badge bg-light text-dark border">Section 1</span></td>
+                                    <td class="pe-4 text-center"><span class="badge bg-info bg-opacity-10 text-info">Upcoming</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Components -->
+        <div class="col-lg-4">
+            <!-- Learning Resources -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white border-0 py-4 px-4">
+                    <h5 class="fw-bold mb-0">Study Resources</h5>
+                </div>
+                <div class="card-body p-4 pt-0">
+                    <div class="d-flex gap-3 mb-4 p-3 bg-light rounded-4 align-items-center transition-hover shadow-xsmall border border-transparent hover-border">
+                        <div class="resource-icon bg-info text-white"><i class="bi bi-file-earmark-pdf"></i></div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Course Syllabus</h6>
+                            <small class="text-muted">PDF • 2.4 MB</small>
+                        </div>
+                        <i class="bi bi-download ms-auto text-muted"></i>
+                    </div>
+                    <div class="d-flex gap-3 mb-4 p-3 bg-light rounded-4 align-items-center transition-hover shadow-xsmall border border-transparent hover-border">
+                        <div class="resource-icon bg-danger text-white"><i class="bi bi-play-circle-fill"></i></div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Lecture Videos</h6>
+                            <small class="text-muted">Link • Private</small>
+                        </div>
+                        <i class="bi bi-box-arrow-up-right ms-auto text-muted"></i>
+                    </div>
+                    <div class="d-flex gap-3 p-3 bg-light rounded-4 align-items-center transition-hover shadow-xsmall border border-transparent hover-border">
+                        <div class="resource-icon bg-success text-white"><i class="bi bi-journal-album"></i></div>
+                        <div>
+                            <h6 class="mb-0 fw-bold">Digital Library</h6>
+                            <small class="text-muted">e-Books • 120+</small>
+                        </div>
+                        <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Urgent Message -->
+            <div class="card border-0 shadow-none rounded-4 bg-primary p-4 text-white overflow-hidden position-relative shadow-primary mb-4">
+                <div class="position-relative z-1">
+                    <h6 class="fw-bold opacity-75 mb-3 text-uppercase small">Announcement</h6>
+                    <h5 class="fw-bold mb-3">Summer Internship Apply Now!</h5>
+                    <p class="small opacity-75 mb-4 pe-4">The career cell has opened applications for 2026 summer internships. Deadline is Oct 30.</p>
+                    <button class="btn btn-light btn-sm rounded-pill px-4 fw-bold text-primary">View Details</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-avatar {
+        width: 100px;
+        height: 100px;
+        background-color: #f8f9fa;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3.5rem;
+    }
+
+    .icon-box {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bg-info-soft { background-color: rgba(0, 180, 216, 0.1); }
+    .bg-success-soft { background-color: rgba(42, 157, 143, 0.1); }
+    .bg-warning-soft { background-color: rgba(244, 162, 97, 0.1); }
+
+    .bg-shape {
+        position: absolute;
+        filter: blur(20px);
+    }
+    .circle-shape { width: 120px; height: 120px; border-radius: 50%; top: -30px; right: -30px; }
+    .square-shape { width: 120px; height: 120px; top: -30px; right: -30px; transform: rotate(45deg); }
+
+    .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+
+    .subject-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .custom-table th {
+        font-size: 0.70rem;
+        padding-top: 15px;
+        padding-bottom: 15px;
+        background: #fbfbfc;
+    }
+
+    .resource-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    .shadow-xsmall { box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .transition-hover { transition: all 0.3s ease; }
+    .transition-hover:hover { transform: scale(1.02); }
+    .hover-border:hover { border-color: #dee2e6 !important; }
+    .shadow-primary { box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2); }
+
+    .animate-fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>

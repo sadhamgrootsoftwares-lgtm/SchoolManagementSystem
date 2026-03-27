@@ -1,0 +1,245 @@
+@page "/register"
+@using School.Application.DTOs
+@using School.BlazorUI.Services
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Identity Registration - EduManage System</PageTitle>
+
+<div class="register-wrapper position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center overflow-auto py-5 bg-light">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9 col-lg-10">
+                <div class="card border-0 shadow-lg rounded-5 overflow-hidden bg-white">
+                    <div class="row g-0">
+                        <!-- Branding Side -->
+                        <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5 text-white" 
+                             style="background: linear-gradient(135deg, #2a9d8f 0%, #264653 100%);">
+                            
+                            <div class="animate-slide-up">
+                                <div class="d-flex align-items-center gap-3 mb-5">
+                                    <div class="logo-box bg-white bg-opacity-20 rounded-4 d-flex align-items-center justify-content-center shadow-lg" style="width: 60px; height: 60px;">
+                                        <i class="bi bi-person-plus-fill fs-2 text-white"></i>
+                                    </div>
+                                    <h2 class="fw-bolder mb-0">EduManage</h2>
+                                </div>
+                                
+                                <h3 class="fw-bold display-6 mb-4">Onboard your profile.</h3>
+                                <p class="lead opacity-75 mb-5">Join the most advanced educational intelligence network. Collaborate with peers and faculty in a unified ecosystem.</p>
+                                
+                                <div class="benefits-list mt-auto">
+                                    <div class="benefit-item d-flex align-items-center gap-3 mb-3">
+                                        <div class="icon-sm bg-white bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-shield-lock small"></i>
+                                        </div>
+                                        <span class="small fw-medium">Encrypted Data Vault</span>
+                                    </div>
+                                    <div class="benefit-item d-flex align-items-center gap-3 mb-3">
+                                        <div class="icon-sm bg-white bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-graph-up-arrow small"></i>
+                                        </div>
+                                        <span class="small fw-medium">AI-Powered Insights</span>
+                                    </div>
+                                    <div class="benefit-item d-flex align-items-center gap-3 mb-3">
+                                        <div class="icon-sm bg-white bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                                            <i class="bi bi-globe small"></i>
+                                        </div>
+                                        <span class="small fw-medium">Cross-Campus Access</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-5 pt-5 opacity-50 small">
+                                &copy; 2026 EduManage Systems. All rights secured.
+                            </div>
+                        </div>
+
+                        <!-- Form Side -->
+                        <div class="col-lg-7 p-4 p-md-5">
+                            <div class="text-center text-lg-start mb-5 animate-scale-in">
+                                <h2 class="fw-bolder text-dark mb-2">Create Identity</h2>
+                                <p class="text-muted">Initialize your institutional account below.</p>
+                            </div>
+
+                            <EditForm Model="_registerDto" OnValidSubmit="HandleRegister">
+                                <DataAnnotationsValidator />
+                                
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">First Name</label>
+                                        <div class="input-group input-group-lg border shadow-xs rounded-4 overflow-hidden bg-light border-light focus-within transition-all">
+                                            <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-person"></i></span>
+                                            <InputText @bind-Value="_registerDto.FirstName" class="form-control bg-transparent border-0 shadow-none ps-2" placeholder="John" />
+                                        </div>
+                                        <div class="text-danger small mt-1"><ValidationMessage For="@(() => _registerDto.FirstName)" /></div>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Last Name</label>
+                                        <div class="input-group input-group-lg border shadow-xs rounded-4 overflow-hidden bg-light border-light focus-within transition-all">
+                                            <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-person-fill"></i></span>
+                                            <InputText @bind-Value="_registerDto.LastName" class="form-control bg-transparent border-0 shadow-none ps-2" placeholder="Doe" />
+                                        </div>
+                                        <div class="text-danger small mt-1"><ValidationMessage For="@(() => _registerDto.LastName)" /></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Email Directory</label>
+                                        <div class="input-group input-group-lg border shadow-xs rounded-4 overflow-hidden bg-light border-light focus-within transition-all">
+                                            <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-envelope"></i></span>
+                                            <InputText @bind-Value="_registerDto.Email" class="form-control bg-transparent border-0 shadow-none ps-2" placeholder="j.doe@edumanage.com" />
+                                        </div>
+                                        <div class="text-danger small mt-1"><ValidationMessage For="@(() => _registerDto.Email)" /></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">Security Credential</label>
+                                        <div class="input-group input-group-lg border shadow-xs rounded-4 overflow-hidden bg-light border-light focus-within transition-all">
+                                            <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-shield-lock"></i></span>
+                                            <InputText @bind-Value="_registerDto.Password" type="@_passwordInputType" class="form-control bg-transparent border-0 shadow-none ps-2" placeholder="••••••••" />
+                                            <button class="btn btn-link text-muted border-0 shadow-none" type="button" @onclick="TogglePasswordVisibility">
+                                                <i class="@_passwordIconClass"></i>
+                                            </button>
+                                        </div>
+                                        <div class="text-danger small mt-1"><ValidationMessage For="@(() => _registerDto.Password)" /></div>
+                                    </div>
+
+                                    <div class="col-12">
+                                        <label class="form-label small fw-bold text-muted text-uppercase mb-2">System Governance Role</label>
+                                        <div class="input-group input-group-lg border shadow-xs rounded-4 overflow-hidden bg-light border-light focus-within transition-all">
+                                            <span class="input-group-text bg-transparent border-0 ps-3 text-muted"><i class="bi bi-diagram-3"></i></span>
+                                            <InputSelect @bind-Value="_registerDto.Role" class="form-select bg-transparent border-0 shadow-none ps-2">
+                                                <option value="Student">Student</option>
+                                                <option value="Teacher">Educator / Faculty</option>
+                                                <option value="Admin">Administrator</option>
+                                            </InputSelect>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(_errorMessage))
+                                {
+                                    <div class="alert alert-danger bg-danger bg-opacity-10 border-0 text-danger rounded-4 px-4 d-flex align-items-center gap-3 mt-4 animate-shake" role="alert">
+                                        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                                        <div class="small fw-bold">@_errorMessage</div>
+                                    </div>
+                                }
+
+                                <button type="submit" class="btn btn-success btn-lg w-100 rounded-pill fw-bold py-3 shadow-lg-success mt-5 transition-all hover-up" disabled="@_isLoading">
+                                    @if (_isLoading)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                        <span>Provisioning Account...</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Initialize Profile</span>
+                                        <i class="bi bi-check-all ms-2 fs-4"></i>
+                                    }
+                                </button>
+                                
+                                <div class="text-center mt-4">
+                                    <span class="text-muted small">Already registered?</span> 
+                                    <a href="/login" class="text-decoration-none fw-bold text-success small ms-1">Authenticate Session</a>
+                                </div>
+                            </EditForm>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterDto _registerDto = new();
+    private string? _errorMessage;
+    private bool _isLoading;
+    
+    // Password toggle
+    private bool _showPassword = false;
+    private string _passwordInputType => _showPassword ? "text" : "password";
+    private string _passwordIconClass => _showPassword ? "bi bi-eye-slash" : "bi bi-eye";
+
+    protected override void OnInitialized()
+    {
+        _registerDto.Role = "Student"; // Default
+    }
+
+    private void TogglePasswordVisibility()
+    {
+        _showPassword = !_showPassword;
+    }
+
+    private async Task HandleRegister()
+    {
+        _errorMessage = null;
+        _isLoading = true;
+        
+        try
+        {
+            var result = await AuthService.Register(_registerDto);
+            if (result)
+            {
+                NavigationManager.NavigateTo("/login");
+            }
+            else
+            {
+                _errorMessage = "Identity synchronization failed. Please verify credentials.";
+            }
+        }
+        catch (Exception)
+        {
+             _errorMessage = "Network gateway error. Infrastructure could not be reached.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}
+
+<style>
+    .register-wrapper { min-height: 100vh; background-image: radial-gradient(#dee2e6 0.5px, transparent 0.5px); background-size: 20px 20px; }
+    
+    .shadow-xs { box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+    .shadow-lg-success { box-shadow: 0 10px 25px rgba(42, 157, 143, 0.3); }
+    
+    .focus-within:focus-within {
+        border-color: #2a9d8f !important;
+        background-color: white !important;
+        box-shadow: 0 0 0 4px rgba(42, 157, 143, 0.1) !important;
+    }
+    
+    .hover-up:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(42, 157, 143, 0.4); }
+    
+    .animate-slide-up {
+        animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    
+    .animate-scale-in {
+        animation: scaleIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .animate-shake {
+        animation: shake 0.5s ease;
+    }
+    
+    @@keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @@keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @@keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
+    }
+
+    .rounded-5 { border-radius: 2rem !important; }
+</style>

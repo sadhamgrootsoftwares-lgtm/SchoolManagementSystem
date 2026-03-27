@@ -1,0 +1,242 @@
+@page "/my-fees"
+@using School.Domain.Entities
+@using System.Security.Claims
+@inject HttpClient Http
+@inject AuthenticationStateProvider AuthStateProvider
+@attribute [Authorize(Roles = "Student")]
+
+<PageTitle>Financials & Billing - EduManage</PageTitle>
+
+<div class="container-fluid py-4 animate-fade-in">
+    <!-- Hero Header -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white overflow-hidden">
+        <div class="row g-0">
+            <div class="col-md-8 p-4">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="icon-box-md bg-success-soft text-success">
+                        <i class="bi bi-wallet2 fs-3"></i>
+                    </div>
+                    <div>
+                        <h2 class="fw-bolder text-dark mb-0">Fee Settlement</h2>
+                        <span class="badge bg-light text-muted border px-2 py-1 text-uppercase">Financial Ledger</span>
+                    </div>
+                </div>
+                <p class="text-muted mb-0" style="max-width: 600px;">
+                    Monitor your outstanding tuition fees, view billing history, and securely settle pending dues. Correct and timely payment ensures uninterrupted academic services.
+                </p>
+            </div>
+            <div class="col-md-4 bg-light d-flex align-items-center justify-content-center p-4">
+                <div class="text-center w-100 px-lg-4">
+                    <h6 class="text-uppercase text-muted small fw-bold mb-2">Grand Total Outstanding</h6>
+                    <h2 class="display-6 fw-bolder text-dark mb-0">@(_myFees?.Where(f => !f.IsPaid).Sum(f => f.Amount).ToString("C") ?? "$0.00")</h2>
+                    <div class="mt-3">
+                         <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1">
+                             <i class="bi bi-exclamation-circle-fill me-1"></i> @(_myFees?.Count(f => !f.IsPaid) ?? 0) Unpaid Invoices
+                         </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (_myFees == null)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5">
+            <div class="spinner-grow text-success mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+            <p class="text-muted fw-medium py-2">Syncing financial records...</p>
+        </div>
+    }
+    else if (!_myFees.Any())
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white text-center py-5">
+            <div class="card-body">
+                <div class="empty-state-icon bg-light text-muted mx-auto mb-4">
+                    <i class="bi bi-cash-stack display-4"></i>
+                </div>
+                <h4 class="fw-bold text-dark">Clear Balance</h4>
+                <p class="text-muted mx-auto mb-4" style="max-width: 400px;">
+                    Excellent! You don't have any outstanding fees or generated invoices at the moment.
+                </p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+            <div class="card-header bg-white border-bottom border-light py-3 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0">Billing Statement</h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light btn-sm rounded-circle shadow-none border"><i class="bi bi-printer"></i></button>
+                    <button class="btn btn-light btn-sm rounded-circle shadow-none border"><i class="bi bi-download"></i></button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 fees-table">
+                    <thead class="bg-light text-muted small text-uppercase fw-bold">
+                        <tr>
+                            <th class="ps-4 py-3">Reference / Description</th>
+                            <th class="py-3 text-center">Amount</th>
+                            <th class="py-3">Due Date</th>
+                            <th class="py-3">Status</th>
+                            <th class="pe-4 py-3 text-end">Electronic Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fee in _myFees.OrderByDescending(f => f.DueDate))
+                        {
+                            <tr class="transition-all hover-row">
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="icon-box-sm bg-light text-muted rounded-3">
+                                            <i class="bi bi-file-earmark-text"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">@fee.Description</h6>
+                                            <small class="text-muted">INV-#@fee.Id.ToString().Substring(0, 8).ToUpper()</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-3 text-center">
+                                    <span class="fw-bold text-dark h5 mb-0">@fee.Amount.ToString("C")</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="text-dark small fw-bold">@fee.DueDate.ToLongDateString()</span>
+                                        <span class="text-muted small">Expires at EOD</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (fee.IsPaid)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 border border-success border-opacity-10">
+                                            <i class="bi bi-check-circle-fill me-1 text-success"></i> CLEARED
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill px-3 py-1 border border-warning border-opacity-10">
+                                            <i class="bi bi-hourglass-split me-1 text-warning"></i> OUTSTANDING
+                                        </span>
+                                    }
+                                </td>
+                                <td class="pe-4 py-3 text-end">
+                                    @if (!fee.IsPaid)
+                                    {
+                                        <button class="btn btn-primary rounded-pill px-4 btn-sm fw-bold shadow-sm py-2" @onclick="() => PayFee(fee.Id)" disabled="@_isProcessing">
+                                            @if (_isProcessing)
+                                            {
+                                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-credit-card-fill me-2"></i>
+                                            }
+                                            Settle Now
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-outline-success rounded-pill px-3 btn-sm fw-bold border-0 disabled opacity-100 bg-success bg-opacity-5">
+                                            <i class="bi bi-receipt me-2"></i> View Receipt
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-light border-0 py-3 px-4 text-center">
+                <span class="text-muted small"><i class="bi bi-shield-check me-1"></i> All transactions are processed through an encrypted gateway.</span>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private IEnumerable<Fee>? _myFees;
+    private bool _isProcessing = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMyFees();
+    }
+
+    private async Task LoadMyFees()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var studentIdClaim = authState.User.FindFirst(ClaimTypes.NameIdentifier);
+
+        if (studentIdClaim != null && Guid.TryParse(studentIdClaim.Value, out var studentId))
+        {
+            _myFees = await Http.GetFromJsonAsync<IEnumerable<Fee>>($"api/Management/Fees/Student/{studentId}");
+        }
+    }
+
+    private async Task PayFee(Guid feeId)
+    {
+        _isProcessing = true;
+        try 
+        {
+            // Simulated payment process
+            var response = await Http.PutAsync($"api/Fees/{feeId}/Pay", null);
+            if (response.IsSuccessStatusCode)
+            {
+                await LoadMyFees();
+            }
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+}
+
+<style>
+    .icon-box-md {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .bg-success-soft { background-color: rgba(42, 157, 143, 0.1); }
+
+    .icon-box-sm {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .fees-table th {
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        background: #fbfbfc;
+    }
+
+    .hover-row:hover {
+        background-color: #fbfbfc !important;
+    }
+
+    .empty-state-icon {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .animate-fade-in {
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>

@@ -1,0 +1,78 @@
+﻿@using School.BlazorUI.Services
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<div class="page">
+    <div class="sidebar shadow-lg">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4 d-flex justify-content-between align-items-center">
+            <!-- Breadcrumbs or simple title space on the left -->
+            <div class="d-none d-md-block">
+                <span class="text-muted fw-bold">Dashboard </span> <i class="bi bi-chevron-right mx-2 text-muted" style="font-size: 0.8rem;"></i> <span class="text-primary">Overview</span>
+            </div>
+
+            <!-- Profile / Auth area on the right -->
+            <div class="d-flex align-items-center">
+                <AuthorizeView>
+                    <Authorized>
+                        <div class="d-flex align-items-center gap-3">
+                            <!-- Notification Icon -->
+                            <div class="position-relative cursor-pointer text-muted me-2" style="cursor: pointer;">
+                                <i class="bi bi-bell fs-5"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle">
+                                    <span class="visually-hidden">New alerts</span>
+                                </span>
+                            </div>
+                            
+                            <!-- User Profile -->
+                            <div class="user-info d-flex align-items-center gap-2 shadow-sm border">
+                                <i class="bi bi-person-circle fs-4 text-primary"></i>
+                                <span class="d-none d-lg-block">@context.User.Identity?.Name</span>
+                            </div>
+
+                            <button class="btn btn-outline-danger btn-sm rounded-pill px-3 ms-2 shadow-sm fw-bold d-flex align-items-center gap-2" @onclick="Logout">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </button>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a href="/login" class="btn btn-outline-primary rounded-pill px-4 me-3 shadow-sm fw-bold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Login
+                        </a>
+                        <a href="/register" class="btn btn-primary rounded-pill px-4 shadow-sm fw-bold">
+                            <i class="bi bi-person-plus me-1"></i> Register
+                        </a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+
+        <article class="content">
+            <div class="container-fluid">
+                @Body
+            </div>
+        </article>
+    </main>
+</div>
+
+@code {
+    private async Task Logout()
+    {
+        await AuthService.Logout();
+        NavigationManager.NavigateTo("/login");
+    }
+}
+
+@inherits LayoutComponentBase
+
+<div id="blazor-error-ui" class="rounded shadow-lg border" data-nosnippet>
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+        <span>An unhandled error has occurred.</span>
+    </div>
+    <a href="" class="reload btn btn-sm btn-outline-danger mt-2 fw-bold">Reload Page</a>
+    <span class="dismiss text-danger"><i class="bi bi-x-circle-fill"></i></span>
+</div>
